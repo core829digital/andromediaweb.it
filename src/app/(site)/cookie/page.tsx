@@ -2,63 +2,58 @@ import type { Metadata } from "next";
 import { Container, Section } from "@/components/section";
 import { Reveal } from "@/components/reveal";
 import { site } from "@/lib/site-data";
+import { OpenConsentButton } from "@/components/site/cookie-banner";
 
 export const metadata: Metadata = {
   title: "Cookie",
-  description: "Cookie Policy di Andromedia Web — Strumenti di Tracciamento e finalità di utilizzo.",
+  description: "Cookie Policy di Andromedia Web — quali strumenti usiamo davvero e come gestire le preferenze.",
 };
 
 const sections = [
   {
     h: "Introduzione",
     body: [
-      "Questo documento contiene informazioni in merito alle tecnologie che consentono a questa Applicazione di raggiungere gli scopi descritti di seguito. Tali tecnologie permettono al Titolare di raccogliere e salvare informazioni (per esempio tramite l'utilizzo di Cookie) o di utilizzare risorse (per esempio eseguendo uno script) sul dispositivo dell'Utente quando quest'ultimo interagisce con questa Applicazione.",
-      "Per semplicità, in questo documento tali tecnologie sono sinteticamente definite \"Strumenti di Tracciamento\", salvo vi sia ragione di differenziare.",
-      "Questa Applicazione utilizza Strumenti di Tracciamento gestiti direttamente dal Titolare (comunemente detti \"di prima parte\") e Strumenti di Tracciamento che abilitano servizi forniti da terzi (comunemente detti \"di terza parte\"). Durata e scadenza dei Cookie e degli altri Strumenti di Tracciamento simili possono variare a seconda di quanto impostato dal Titolare o da ciascun fornitore terzo.",
+      "Questo documento descrive, in modo semplice e veritiero, le tecnologie che questo sito utilizza sul dispositivo dell'Utente (cookie, archiviazione locale e strumenti di misurazione, sinteticamente definiti \"Strumenti di Tracciamento\").",
+      "Andromedia Web ha fatto una scelta precisa: su questo sito NON sono presenti cookie di profilazione, né tracker pubblicitari o sociali di terze parti. Tutto ciò che raccogliamo è di prima parte e ridotto al minimo indispensabile.",
     ],
   },
   {
-    h: "Attività strettamente necessarie a garantire il funzionamento",
+    h: "Strumenti tecnici e funzionali (sempre attivi, senza consenso)",
     body: [
-      "Questa Applicazione utilizza Cookie comunemente detti \"tecnici\" o altri Strumenti di Tracciamento analoghi per svolgere attività strettamente necessarie a garantire il funzionamento o la fornitura del Servizio.",
+      "Preferenza tema chiaro/scuro: salvata nel browser (localStorage, chiave aw-theme) per non rifare la scelta a ogni visita. Resta sul tuo dispositivo finché non la cancelli.",
+      "Sessione dell'area riservata: il cookie aw_admin è impostato soltanto quando un amministratore accede al backoffice. È un cookie tecnico di sessione (7 giorni, protetto, invisibile ai JavaScript di pagina) e non viene mai usato per tracciare la navigazione pubblica.",
+      "Questi strumenti sono strettamente necessari al funzionamento del sito e non richiedono consenso: nessuno di essi raccoglie dati per finalità di marketing.",
     ],
   },
   {
-    h: "Esperienza",
+    h: "Misurazione di prima parte (solo con il tuo consenso)",
     body: [
-      "Questa Applicazione utilizza Strumenti di Tracciamento per migliorare la qualità della user experience e consentire le interazioni con contenuti, network e piattaforme esterni.",
-      "Pulsante \"Mi Piace\" e widget sociali di Facebook (Meta Platforms, Inc.). Dati Personali trattati: Dati di utilizzo e Strumenti di Tracciamento. Durata di archiviazione: _fbp: 3 mesi.",
-      "Pulsante e widget sociali di LinkedIn (LinkedIn Corporation). Dati Personali trattati: Dati di utilizzo e Strumenti di Tracciamento. Durate: AnalyticsSyncHistory: 1 mese; JSESSIONID: durata della sessione; UserMatchHistory: 1 mese; bcookie: 1 anno; bscookie: 1 anno; lang: durata della sessione; lidc: 1 giorno; lissc: 1 anno; lms_ads: 1 mese; lms_analytics: 1 mese.",
-      "Google Fonts (Google LLC): servizio di visualizzazione di stili di carattere. Dati Personali trattati: Dati di utilizzo e Strumenti di Tracciamento.",
-      "Google Translate (Google LLC): servizio di traduzione automatica attivato dal selettore lingua del sito. Dati Personali trattati: testo dei contenuti visualizzati e Strumenti di Tracciamento.",
-      "Widget Google Maps (Google LLC): servizio di visualizzazione di mappe. Dati Personali trattati: Strumenti di Tracciamento.",
+      "Con il tuo consenso raccogliamo statistiche anonime di prima parte: pagine visualizzate, click su sezioni e pulsanti, orario della visita e, se presente, la pagina di provenienza.",
+      "Come: nessun cookie, nessun identificativo persistente, nessun fingerprinting. I dati viaggiano dal tuo browser al nostro server, che li firma e li salva nel nostro database. Non ricaviamo il tuo profilo, non incrociamo i dati con altri database, non li condividiamo con nessuno.",
+      "Conservazione: 90 giorni, poi cancellazione automatica o manuale.",
+      "Base giuridica: consenso (art. 6.1.a GDPR), revocabile in ogni momento.",
     ],
   },
   {
-    h: "Misurazione",
+    h: "Strumenti di terze parti assenti",
     body: [
-      "Questa Applicazione utilizza Strumenti di Tracciamento per misurare il traffico e analizzare il comportamento degli Utenti per migliorare il Servizio.",
-      "Google Analytics (Google LLC). Dati Personali trattati: Dati di utilizzo e Strumenti di Tracciamento. Durate: AMP_TOKEN: 1 ora; _ga: 2 anni; _gac*: 3 mesi; _gat: 1 minuto; _gid: 1 giorno.",
+      "Per completezza, ecco cosa NON usiamo: Google Analytics, pixel Meta/Facebook o LinkedIn, widget social incorporati, mappe o traduzioni incorporate, cookie pubblicitari di terze parti.",
+      "I caratteri tipografici sono serviti direttamente dal nostro server (self-hosted): nessuna richiesta verso Google o altri fornitori durante la navigazione.",
+      "Se in futuro attiveremo servizi di terze parti, aggiorneremo questa pagina e ti chiederemo nuovamente il consenso prima di qualsiasi attivazione.",
     ],
   },
   {
-    h: "Come gestire le preferenze e prestare o revocare il consenso",
+    h: "Come gestire le preferenze",
     body: [
-      "Gli Utenti possono gestire le preferenze relative agli Strumenti di Tracciamento direttamente tramite le impostazioni dei propri dispositivi. In aggiunta, ogni qualvolta l'utilizzo di Strumenti di Tracciamento dipenda da consenso, l'Utente può prestare o revocare tale consenso impostando le proprie preferenze all'interno dell'informativa sui cookie.",
-      "Grazie ad apposite funzioni del browser o del dispositivo è anche possibile rimuovere Strumenti di Tracciamento precedentemente salvati, inclusi quelli utilizzati per il salvataggio delle preferenze relative al consenso inizialmente espresse dall'Utente.",
-      "Per quanto riguarda Strumenti di Tracciamento di terza parte, gli Utenti possono gestire le proprie preferenze visitando il relativo link di opt out (qualora disponibile), utilizzando gli strumenti descritti nella privacy policy della terza parte o contattando quest'ultima direttamente.",
+      "Alla prima visita il sito mostra un banner con tre scelte: \"Accetta tutto\", \"Solo necessari\" oppure \"Personalizza\". Rifiutare è semplice come accettare.",
+      "Puoi cambiare idea in qualsiasi momento: apri le preferenze dal link \"Preferenze cookie\" nel footer di ogni pagina, o dal pulsante qui sotto.",
+      "Puoi anche cancellare manualmente i dati salvati dalle impostazioni del tuo browser (localStorage e cookie). Se cancelli la scelta, il banner ti ricounterà alla prossima visita.",
     ],
   },
   {
-    h: "Impostazioni relative agli Strumenti di Tracciamento",
+    h: "Conseguenze del rifiuto",
     body: [
-      "Gli Utenti possono trovare informazioni su come gestire i Cookie nei browser più diffusi ai seguenti indirizzi: Google Chrome, Mozilla Firefox, Apple Safari, Microsoft Edge, Brave, Opera (consulta le sezioni di supporto dei rispettivi fornitori).",
-    ],
-  },
-  {
-    h: "Conseguenze legate al rifiuto dell'utilizzo di Strumenti di Tracciamento",
-    body: [
-      "Gli Utenti sono liberi di decidere se permettere o meno l'utilizzo di Strumenti di Tracciamento. Tuttavia, si noti che gli Strumenti di Tracciamento consentono a questa Applicazione di fornire agli Utenti un'esperienza migliore e funzionalità avanzate. Pertanto, qualora l'Utente decida di bloccare l'utilizzo di Strumenti di Tracciamento, il Titolare potrebbe non essere in grado di fornire le relative funzionalità.",
+      "Rifiutando la misurazione il sito funziona esattamente allo stesso modo: l'unica differenza è che le nostre statistiche interne non conteranno la tua visita. Nessun contenuto, funzionalità o prezzo cambia in base alla tua scelta.",
     ],
   },
   {
@@ -70,10 +65,9 @@ const sections = [
   {
     h: "Definizioni e riferimenti legali",
     body: [
-      "Dati Personali (o Dati): costituisce dato personale qualunque informazione che, direttamente o indirettamente, anche in collegamento con qualsiasi altra informazione, renda identificata o identificabile una persona fisica.",
-      "Dati di Utilizzo: le informazioni raccolte automaticamente attraverso questa Applicazione (anche da applicazioni di parti terze integrate), tra cui: gli indirizzi IP o i nomi a dominio dei computer utilizzati dall'Utente, gli indirizzi in notazione URI, l'orario della richiesta, il metodo utilizzato, la dimensione del file ottenuto in risposta, il codice numerico indicante lo stato della risposta, il paese di provenienza, le caratteristiche del browser e del sistema operativo, le varie connotazioni temporali della visita.",
-      "Cookie: i Cookie sono Strumenti di Tracciamento che consistono in piccole porzioni di dati conservate all'interno del browser dell'Utente.",
-      "Strumento di Tracciamento: qualsiasi tecnologia – es. Cookie, identificativi univoci, web beacons, script integrati, e-tag e fingerprinting – che consenta di tracciare gli Utenti, per esempio raccogliendo o salvando informazioni sul dispositivo dell'Utente.",
+      "Cookie: piccole porzioni di dati conservate dal browser dell'Utente. Strumento di Tracciamento: qualsiasi tecnologia — cookie, identificativi univoci, web beacons, fingerprinting — che consenta di raccogliere o salvare informazioni sul dispositivo dell'Utente.",
+      "Riferimenti normativi: Regolamento (UE) 2016/679 (GDPR), art. 122 Codice Privacy (d.lgs. 196/2003, come modificato d.lgs. 101/2018) e linee guida del Garante per la protezione dei Dati Personali in materia di cookie.",
+      "Per i dati personali e i diritti dell'Utente consulta la Privacy Policy.",
     ],
   },
 ];
@@ -96,6 +90,11 @@ export default function CookiePage() {
                       {p}
                     </p>
                   ))}
+                  {s.h === "Come gestire le preferenze" && (
+                    <OpenConsentButton className="mt-2 inline-flex h-10 items-center rounded-full border border-border px-5 text-xs tracking-[0.02em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground">
+                      Apri le preferenze cookie
+                    </OpenConsentButton>
+                  )}
                 </div>
               </section>
             </Reveal>

@@ -19,7 +19,7 @@ export const site = {
     piva: "02449760517",
     holder: "Andromeda di Toni Serban",
     legalAddress: "P.zza G. Ambrosoli, 9 — Foiano della Chiana, 52045 (AR)",
-    lastUpdate: "07/11/2024",
+    lastUpdate: "16/11/2026",
   },
   socials: [
     { name: "Facebook", href: "https://www.facebook.com/andromediaweb.it/", icon: "facebook" },

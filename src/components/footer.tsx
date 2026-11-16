@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { LogoFull } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { OpenConsentButton } from "@/components/site/cookie-banner";
 import { site } from "@/lib/site-data";
 import type { SiteGlobal } from "@/lib/site-settings";
 
 const legalLinks = [
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/cookie", label: "Cookie" },
+  { href: "/termini", label: "Termini di servizio" },
 ];
 
 const linkGroups = [
@@ -76,6 +78,11 @@ export function Footer({ info }: { info?: SiteGlobal }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <OpenConsentButton className="text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground">
+                  Preferenze cookie
+                </OpenConsentButton>
+              </li>
             </ul>
           </div>
 

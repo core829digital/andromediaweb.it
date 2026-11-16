@@ -17,80 +17,62 @@ const sections = [
     ],
   },
   {
-    h: "Tipologie di Dati raccolti",
+    h: "Quali dati trattiamo, in concreto",
     body: [
-      "Fra i Dati Personali raccolti da questa Applicazione, in modo autonomo o tramite terze parti, ci sono: Strumenti di Tracciamento; Dati di utilizzo.",
-      "I Dati Personali possono essere liberamente forniti dall'Utente o, nel caso di Dati di Utilizzo, raccolti automaticamente durante l'uso di questa Applicazione. Se non diversamente specificato, tutti i Dati richiesti da questa Applicazione sono obbligatori. Se l'Utente rifiuta di comunicarli, potrebbe essere impossibile per questa Applicazione fornire il Servizio.",
-      "Gli Utenti che dovessero avere dubbi su quali Dati siano obbligatori sono incoraggiati a contattare il Titolare.",
-      "L'eventuale utilizzo di Cookie – o di altri strumenti di tracciamento – da parte di questa Applicazione o dei titolari dei servizi terzi utilizzati da questa Applicazione ha la finalità di fornire il Servizio richiesto dall'Utente, oltre alle ulteriori finalità descritte nel presente documento e nella Cookie Policy.",
+      "Dati di contatto che ci fornisci volontariamente (nome, indirizzo email, messaggio) tramite il form di contatto o i canali diretti. Vengono salvati nel database del sito e usati esclusivamente per risponderti e per l'eventuale successivo incarico.",
+      "Dati di utilizzo pseudonimizzati (pagine viste, click su sezioni e CTA, orario, eventuale pagina di provenienza): raccolti solo con il tuo consenso, con strumenti di prima parte, senza cookie e senza identificativi. Non contengono il tuo indirizzo IP e non permettono di risalire a te come persona.",
+      "Dati degli amministratori: chi accede all'area riservata del sito lascia una traccia nel registro di sicurezza (email, azione, data e ora, indirizzo IP). Serve a proteggere il sito, non viene usato per altro.",
+      "Preferenze locali (tema chiaro/scuro, scelte sul consenso): salvate solo nel tuo browser, non lasciano mai il tuo dispositivo.",
+      "NON trattiamo: dati sensibili, dati di minori intenzionalmente, dati raccolti da tracker di terze parti (non ne usiamo nessuno).",
     ],
   },
   {
-    h: "Modalità e luogo del trattamento dei Dati raccolti",
+    h: "Finalità e base giuridica",
     body: [
-      "Modalità di trattamento: il Titolare adotta le opportune misure di sicurezza volte ad impedire l'accesso, la divulgazione, la modifica o la distruzione non autorizzate dei Dati Personali. Il trattamento viene effettuato mediante strumenti informatici e/o telematici, con modalità organizzative e con logiche strettamente correlate alle finalità indicate.",
-      "Luogo: i Dati sono trattati presso le sedi operative del Titolare ed in ogni altro luogo in cui le parti coinvolte nel trattamento siano localizzate.",
-      "Periodo di conservazione: se non diversamente indicato in questo documento, i Dati Personali sono trattati e conservati per il tempo richiesto dalla finalità per la quale sono stati raccolti e potrebbero essere conservati per un periodo più lungo a causa di eventuali obbligazioni legali o sulla base del consenso degli Utenti.",
+      "Rispondere alle tue richieste e gestire eventuali incarichi (base giuridica: esecuzione di misure precontrattuali e del contratto, art. 6.1.b GDPR; per comunicazioni successive, eventuale consenso).",
+      "Migliorare il sito con statistiche aggregate di prima parte (base giuridica: consenso, art. 6.1.a GDPR, revocabile dal link \"Preferenze cookie\" nel footer).",
+      "Sicurezza e prevenzione abusi (rate limiting, registro di sicurezza: interesse legittimo, art. 6.1.f GDPR).",
+      "Adempimenti di legge (fatturazione e contabilità quando nasce un incarico: obbligo legale, art. 6.1.c GDPR).",
     ],
   },
   {
-    h: "Finalità del Trattamento dei Dati raccolti",
+    h: "Modalità del trattamento e sicurezza",
     body: [
-      "I Dati dell'Utente sono raccolti per consentire al Titolare di fornire il Servizio, adempiere agli obblighi di legge, rispondere a richieste o azioni esecutive, tutelare i propri diritti ed interessi (o quelli di Utenti o di terze parti), individuare eventuali attività dolose o fraudolente, nonché per le seguenti finalità: Statistica, Interazione con social network e piattaforme esterne e Visualizzazione di contenuti da piattaforme esterne.",
+      "Il trattamento avviene con strumenti informatici, per il tempo strettamente necessario alle finalità indicate. Adottiamo misure tecniche adeguate: comunicazioni cifrate (HTTPS), firme di autenticità sui dati di statistica, limitazione dei tentativi di accesso all'area riservata, sanitizzazione degli input, sessioni amministrative firmate e scadenza automatica.",
+      "Non vendiamo, non cediamo e non incrociamo i tuoi dati con terzi a fini di marketing.",
     ],
   },
   {
-    h: "Interazione con social network e piattaforme esterne",
+    h: "Dove sono i dati e per quanto tempo",
     body: [
-      "Pulsante “Mi Piace” e widget sociali di Facebook (Meta Platforms, Inc.): servizi di interazione con il social network Facebook. Dati Personali trattati: Dati di utilizzo; Strumenti di Tracciamento. Luogo del trattamento: Stati Uniti.",
-      "Pulsante e widget sociali di LinkedIn (LinkedIn Corporation): servizi di interazione con il social network Linkedin. Dati Personali trattati: Dati di utilizzo; Strumenti di Tracciamento. Luogo del trattamento: Stati Uniti.",
-    ],
-  },
-  {
-    h: "Visualizzazione di contenuti da piattaforme esterne",
-    body: [
-      "Google Fonts (Google LLC): servizio di visualizzazione di stili di carattere. Dati Personali trattati: Dati di utilizzo; Strumenti di Tracciamento. Luogo del trattamento: Stati Uniti.",
-      "Google Translate (Google LLC): servizio di traduzione automatica dei contenuti del sito, attivato su richiesta dell'Utente tramite il selettore lingua. Dati Personali trattati: testo dei contenuti visualizzati; Dati di utilizzo. Luogo del trattamento: Stati Uniti.",
-      "Widget Google Maps (Google LLC): servizio di visualizzazione di mappe. Dati Personali trattati: Strumenti di Tracciamento. Luogo del trattamento: Stati Uniti.",
-    ],
-  },
-  {
-    h: "Statistica",
-    body: [
-      "Google Analytics (Google LLC): servizio di analisi web fornito da Google. Google utilizza i Dati Personali raccolti allo scopo di tracciare ed esaminare l'utilizzo di questa Applicazione, compilare report e condividerli con gli altri servizi sviluppati da Google. Dati Personali trattati: Dati di utilizzo; Strumenti di Tracciamento. Luogo del trattamento: Stati Uniti.",
-    ],
-  },
-  {
-    h: "Base giuridica del trattamento",
-    body: [
-      "Il Titolare tratta Dati Personali relativi all'Utente in caso sussista una delle seguenti condizioni: l'Utente ha prestato il consenso per una o più finalità specifiche; il trattamento è necessario all'esecuzione di un contratto con l'Utente e/o all'esecuzione di misure precontrattuali; il trattamento è necessario per adempiere un obbligo legale al quale è soggetto il Titolare; il trattamento è necessario per l'esecuzione di un compito di interesse pubblico o per l'esercizio di pubblici poteri di cui è investito il Titolare; il trattamento è necessario per il perseguimento del legittimo interesse del Titolare o di terzi.",
-      "È comunque sempre possibile richiedere al Titolare di chiarire la concreta base giuridica di ciascun trattamento ed in particolare di specificare se il trattamento sia basato sulla legge, previsto da un contratto o necessario per concludere un contratto.",
+      "Il sito è pubblicato su piattaforme cloud di fornitori professionali (hosting applicativo e database), con accordi contrattuali che garantiscono il livello di protezione richiesto dal GDPR. I dati di contatto restano nel database fino a quando servono per gestire la richiesta (o fino alla tua richiesta di cancellazione); i dati di statistica sono cancellati dopo 90 giorni; i log di sicurezza dopo 90 giorni.",
+      "Quando nasce un incarico, i dati necessari alla contabilità sono conservati per il periodo richiesto dalla legge fiscale (di norma 10 anni).",
     ],
   },
   {
     h: "Diritti dell'Utente",
     body: [
-      "Nei limiti previsti dalla legge, l'Utente ha il diritto di: revocare il consenso in ogni momento; opporsi al trattamento dei propri Dati; accedere ai propri Dati; verificare e chiedere la rettificazione; ottenere la limitazione del trattamento; ottenere la cancellazione o rimozione dei propri Dati Personali; ricevere i propri Dati o farli trasferire ad altro titolare; proporre reclamo all'autorità di controllo competente o agire in sede giudiziale.",
-      "Per esercitare i propri diritti, gli Utenti possono indirizzare una richiesta ai recapiti del Titolare indicati in questo documento. La richiesta è gratuita e il Titolare risponderà nel più breve tempo possibile, in ogni caso entro un mese.",
+      "Nei limiti previsti dalla legge hai diritto di: revocare il consenso in ogni momento; accedere ai tuoi dati; chiederne rettificazione, limitazione, cancellazione o portabilità; opporsi al trattamento; proporre reclamo al Garante per la protezione dei Dati Personali (www.garanteprivacy.it) o agire in sede giudiziale.",
+      "Per esercitare i diritti scrivi a toni@andromediaweb.it: la richiesta è gratuita e rispondiamo entro un mese.",
     ],
   },
   {
-    h: "Ulteriori informazioni sul trattamento",
+    h: "Newsletter",
     body: [
-      "Difesa in giudizio: i Dati Personali dell'Utente possono essere utilizzati da parte del Titolare in giudizio o nelle fasi preparatorie alla sua eventuale instaurazione per la difesa da abusi nell'utilizzo di questa Applicazione o dei Servizi connessi.",
-      "Log di sistema e manutenzione: per necessità legate al funzionamento ed alla manutenzione, questa Applicazione e gli eventuali servizi terzi da essa utilizzati potrebbero raccogliere log di sistema, ossia file che registrano le interazioni e che possono contenere anche Dati Personali, quali l'indirizzo IP Utente.",
-      "Modifiche a questa privacy policy: il Titolare del Trattamento si riserva il diritto di apportare modifiche alla presente privacy policy in qualunque momento notificandolo agli Utenti su questa pagina e, se possibile, su questa Applicazione. Si prega dunque di consultare con frequenza questa pagina, facendo riferimento alla data di ultima modifica indicata in fondo.",
+      "Il modulo newsletter in fondo alla pagina è attualmente in anteprima e non trasmette i dati inseriti ad alcun sistema: quando il servizio diventerà attivo, aggiorneremo questa informativa e chiederemo un consenso esplicito prima di registrare qualsiasi iscrizione.",
     ],
   },
   {
-    h: "Definizioni e riferimenti legali",
+    h: "Modifiche a questa policy",
     body: [
-      "Dati Personali (o Dati): costituisce dato personale qualunque informazione che, direttamente o indirettamente, anche in collegamento con qualsiasi altra informazione, ivi compreso un numero di identificazione personale, renda identificata o identificabile una persona fisica.",
-      "Dati di Utilizzo: sono le informazioni raccolte automaticamente attraverso questa Applicazione, tra cui: gli indirizzi IP o i nomi a dominio dei computer utilizzati dall'Utente, gli indirizzi in notazione URI, l'orario della richiesta, il metodo utilizzato nell'inoltrare la richiesta al server, la dimensione del file ottenuto in risposta, il codice numerico indicante lo stato della risposta, il paese di provenienza, le caratteristiche del browser e del sistema operativo utilizzati dal visitatore, le varie connotazioni temporali della visita.",
-      "Utente: l'individuo che utilizza questa Applicazione che, salvo ove diversamente specificato, coincide con l'Interessato.",
-      "Responsabile del Trattamento: la persona fisica, giuridica, la pubblica amministrazione e qualsiasi altro ente che tratta dati personali per conto del Titolare, secondo quanto esposto nella presente privacy policy.",
-      "Cookie: i Cookie sono Strumenti di Tracciamento che consistono in piccole porzioni di dati conservate all'interno del browser dell'Utente.",
-      "Unione Europea (o UE): salvo ove diversamente specificato, ogni riferimento all'Unione Europea contenuto in questo documento si intende esteso a tutti gli attuali stati membri dell'Unione Europea e dello Spazio Economico Europeo.",
+      "Il Titolare può aggiornare questa informativa in qualunque momento; la data di ultima modifica è indicata in fondo alla pagina. Le modifiche sostanziali verranno segnalate con un avviso sul sito.",
+    ],
+  },
+  {
+    h: "Definizioni essenziali",
+    body: [
+      "Dato Personale: qualunque informazione che renda identificata o identificabile una persona fisica. Dato di Utilizzo: informazioni raccolte automaticamente durante l'uso del sito (pagine visitate, orari, caratteristiche del dispositivo). Interessato: la persona fisica a cui si riferiscono i dati, che coincide con l'Utente del sito.",
+      "Unione Europea (o UE): salvo ove diversamente specificato, ogni riferimento all'Unione Europea si intende esteso a tutti gli stati membri dell'Unione Europea e dello Spazio Economico Europeo.",
     ],
   },
 ];
@@ -102,9 +84,9 @@ export default function PrivacyPage() {
         <Reveal>
           <h1 className="font-heading text-[2.16rem] leading-none md:text-[3.24rem]">Privacy Policy</h1>
           <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-            Questa Applicazione raccoglie alcuni Dati Personali dei propri Utenti.
-            Questo documento può essere stampato utilizzando il comando di stampa
-            presente nelle impostazioni di qualsiasi browser.
+            Questa informativa descrive concretamente come trattiamo i dati su questo sito —
+            cosa raccogliamo, perché, per quanto tempo e con quali diritti a tua disposizione.
+            Puoi stamparla con il comando di stampa di qualsiasi browser.
           </p>
         </Reveal>
 

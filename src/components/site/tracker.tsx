@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import { canMeasure, CONSENT_EVENT } from "@/lib/consent";
 
 /**
  * Tracker analytics leggero e rispettoso della privacy:
  * - registra views (per carica pagina + navigazioni soft)
  * - registra click su CTA (data-track) e per sezione (section[id])
  * - invia via sendBeacon a /api/events, che firma e inoltra a Convex
- * Nessun cookie, nessun fingerprinting.
+ * - attivo SOLO dopo il consenso alla misurazione (banner GDPR);
+ *   nessun cookie, nessun fingerprinting, nessun dato di terze parti.
  */
 export function Tracker() {
   useEffect(() => {
@@ -25,12 +27,16 @@ export function Tracker() {
     };
 
     const trackView = (path: string) => {
-      if (sentViews.has(path)) return;
+      if (!canMeasure() || sentViews.has(path)) return;
       sentViews.add(path);
       send({ type: "view", path, ref: document.referrer || undefined });
     };
 
     trackView(window.location.pathname);
+
+    // se il consenso arriva a metà sessione, registra la vista corrente
+    const onConsent = () => trackView(window.location.pathname);
+    window.addEventListener(CONSENT_EVENT, onConsent);
 
     // navigazioni soft (pushState/replaceState/popstate)
     const wrap = (name: "pushState" | "replaceState") => {
@@ -46,6 +52,7 @@ export function Tracker() {
     window.addEventListener("popstate", onPop);
 
     const onClick = (e: MouseEvent) => {
+      if (!canMeasure()) return;
       const target = e.target as HTMLElement | null;
       if (!target?.closest) return;
       const tracked = target.closest("[data-track]");
@@ -59,6 +66,7 @@ export function Tracker() {
     document.addEventListener("click", onClick);
 
     return () => {
+      window.removeEventListener(CONSENT_EVENT, onConsent);
       window.removeEventListener("popstate", onPop);
       document.removeEventListener("click", onClick);
     };
