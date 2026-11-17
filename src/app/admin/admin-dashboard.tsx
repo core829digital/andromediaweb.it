@@ -11,6 +11,8 @@ import {
   postSetStatus,
   postRemove,
   workCreate,
+  workUpdate,
+  workReorder,
   workRemove,
   messageRemove,
   getUploadUrl,
@@ -40,6 +42,7 @@ interface Post {
   coverUrl?: string;
   tags?: string[];
   status: "draft" | "published";
+  publishedAt?: number | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -53,6 +56,7 @@ interface Work {
   description: string;
   imageUrl?: string;
   featured: boolean;
+  sortOrder?: number;
   createdAt: number;
 }
 
@@ -269,7 +273,7 @@ function BlogPanel() {
                     </span>
                   </td>
                   <td className="hidden p-4 font-mono text-[10px] text-muted-foreground lg:table-cell">
-                    {new Date(p.createdAt).toLocaleDateString("it-IT")}
+                    {new Date(p.publishedAt ?? p.createdAt).toLocaleDateString("it-IT")}
                   </td>
                   <td className="p-4">
                     <div className="flex justify-end gap-2">
@@ -325,6 +329,10 @@ function PostEditor({
     content: post?.content ?? "",
     tags: (post?.tags ?? []).join(", "),
     status: post?.status ?? ("draft" as const),
+    /** yyyy-mm-dd; "" = nessuna data esplicita. */
+    publishedAt: post?.publishedAt
+      ? new Date(post.publishedAt).toISOString().slice(0, 10)
+      : "",
   });
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -343,6 +351,7 @@ function PostEditor({
         content: form.content,
         tags: form.tags,
         status: form.status,
+        publishedAt: form.publishedAt,
         ...(coverStorageId ? { coverStorageId } : {}),
       });
       if (!r.ok) throw new Error(r.error ?? "errore");
@@ -413,6 +422,19 @@ function PostEditor({
             <option value="published">Pubblicato</option>
           </select>
         </div>
+        <div>
+          <label className={labelCls}>Data di pubblicazione</label>
+          <input
+            type="date"
+            lang="it"
+            value={form.publishedAt}
+            onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
+            className={cn(inputCls, "appearance-none")}
+          />
+          <p className="mt-1.5 text-[10px] text-muted-foreground/70">
+            Vuota = data di creazione. Definisce l&apos;ordine nel blog.
+          </p>
+        </div>
         <div className="md:col-span-2">
           <label className={labelCls}>Copertina</label>
           {post?.coverUrl && !file && (
@@ -453,6 +475,9 @@ function PortfolioPanel() {
   const [works, setWorks] = useState<Work[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  /** null = form chiuso; "new" = nuovo lavoro; Work = modifica di quel lavoro. */
+  const [formWork, setFormWork] = useState<Work | "new" | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const c = client();
@@ -476,16 +501,51 @@ function PortfolioPanel() {
     if (r.ok) await load();
   }
 
+  /** Sposta il lavoro di una posizione (su/giù) e salva l'ordine completo. */
+  async function move(index: number, dir: -1 | 1) {
+    const target = index + dir;
+    if (target < 0 || target >= works.length) return;
+    const ids = works.map((w) => w._id);
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    setBusyId(works[index]._id);
+    const r = await workReorder(ids);
+    setMessage(r.ok ? "Ordine salvato" : `Errore: ${r.error}`);
+    setBusyId(null);
+    if (r.ok) await load();
+  }
+
   return (
     <div className="space-y-8">
-      <h2 className="font-heading text-2xl">Portfolio — {works.length} lavori</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="font-heading text-2xl">Portfolio — {works.length} lavori</h2>
+        {formWork === null && (
+          <button
+            onClick={() => setFormWork("new")}
+            className="flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-xs tracking-[0.02em] text-background transition-colors hover:bg-muted-foreground"
+          >
+            <Icon name="plus" size={14} /> Nuovo lavoro
+          </button>
+        )}
+      </div>
       {message && (
         <p className="flex items-center gap-2 rounded-xl border border-border bg-muted px-4 py-2.5 text-xs">
           <Icon name="check" size={13} /> {message}
         </p>
       )}
 
-      <WorkForm onDone={async (m) => { setMessage(m); await load(); }} />
+      {formWork !== null && (
+        <WorkForm
+          work={formWork === "new" ? null : formWork}
+          onDone={async (m) => {
+            setFormWork(null);
+            setMessage(m);
+            await load();
+          }}
+          onCancel={() => setFormWork(null)}
+        />
+      )}
+
+      <p className="micro-label">Ordine mostrato nel sito — usa le frecce per spostare</p>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {loading ? (
@@ -495,7 +555,7 @@ function PortfolioPanel() {
             Nessun lavoro caricato.
           </p>
         ) : (
-          works.map((w) => (
+          works.map((w, i) => (
             <div key={w._id} className="group overflow-hidden rounded-2xl border border-border transition-colors duration-500 hover:border-foreground">
               <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                 {w.imageUrl ? (
@@ -504,6 +564,9 @@ function PortfolioPanel() {
                 ) : (
                   <div className="grid-bg absolute inset-0" aria-hidden="true" />
                 )}
+                <span className="absolute top-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-background/80 font-mono text-[10px] text-foreground backdrop-blur-sm">
+                  {i + 1}
+                </span>
               </div>
               <div className="flex items-start justify-between gap-3 p-4">
                 <div>
@@ -512,7 +575,25 @@ function PortfolioPanel() {
                     {w.category} {w.featured ? "★" : ""}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
+                  <div className="flex flex-col gap-1">
+                    <button
+                      title="Sposta su"
+                      disabled={i === 0 || busyId !== null}
+                      onClick={() => move(i, -1)}
+                      className="flex h-6 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-30"
+                    >
+                      <Icon name="chevron-up" size={12} />
+                    </button>
+                    <button
+                      title="Sposta giù"
+                      disabled={i === works.length - 1 || busyId !== null}
+                      onClick={() => move(i, 1)}
+                      className="flex h-6 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-30"
+                    >
+                      <Icon name="chevron-down" size={12} />
+                    </button>
+                  </div>
                   {w.url && (
                     <a
                       href={w.url}
@@ -523,6 +604,16 @@ function PortfolioPanel() {
                       <Icon name="external" size={13} />
                     </a>
                   )}
+                  <button
+                    title="Modifica"
+                    onClick={() => {
+                      setFormWork(w);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                  >
+                    <Icon name="edit" size={13} />
+                  </button>
                   <button
                     onClick={() => remove(w._id)}
                     className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
@@ -539,14 +630,22 @@ function PortfolioPanel() {
   );
 }
 
-function WorkForm({ onDone }: { onDone: (m: string) => void }) {
+function WorkForm({
+  work,
+  onDone,
+  onCancel,
+}: {
+  work: Work | null;
+  onDone: (m: string) => void;
+  onCancel?: () => void;
+}) {
   const [form, setForm] = useState({
-    title: "",
-    client: "",
-    url: "",
-    category: "Sito Web",
-    description: "",
-    featured: false,
+    title: work?.title ?? "",
+    client: work?.client ?? "",
+    url: work?.url ?? "",
+    category: work?.category ?? "Sito Web",
+    description: work?.description ?? "",
+    featured: work?.featured ?? false,
   });
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -557,14 +656,15 @@ function WorkForm({ onDone }: { onDone: (m: string) => void }) {
     try {
       let imageStorageId: string | undefined;
       if (file) imageStorageId = await upload(file, "portfolio");
-      const r = await workCreate({
+      const data = {
         ...form,
         ...(imageStorageId ? { imageStorageId } : {}),
-      });
+      };
+      const r = work ? await workUpdate(work._id, data) : await workCreate(data);
       if (!r.ok) throw new Error(r.error ?? "errore");
       setForm({ title: "", client: "", url: "", category: "Sito Web", description: "", featured: false });
       setFile(null);
-      onDone("Lavoro caricato");
+      onDone(work ? "Lavoro aggiornato" : "Lavoro caricato");
     } catch (err) {
       alert(err instanceof Error ? err.message : "Errore: dati mancanti o non validi");
     } finally {
@@ -574,7 +674,7 @@ function WorkForm({ onDone }: { onDone: (m: string) => void }) {
 
   return (
     <form onSubmit={save} className="rounded-2xl border border-border p-6">
-      <p className="micro-label mb-6">Carica nuovo lavoro</p>
+      <p className="micro-label mb-6">{work ? "Modifica lavoro" : "Carica nuovo lavoro"}</p>
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label className={labelCls}>Titolo progetto</label>
@@ -610,7 +710,11 @@ function WorkForm({ onDone }: { onDone: (m: string) => void }) {
           />
         </div>
         <div>
-          <label className={labelCls}>Immagine / anteprima</label>
+          <label className={labelCls}>Immagine / anteprima {work && "(opzionale: mantieni quella attuale)"}</label>
+          {work?.imageUrl && !file && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={work.imageUrl} alt="" className="mb-2 h-24 w-auto rounded-lg border border-border object-cover" />
+          )}
           <input
             type="file"
             accept="image/*"
@@ -630,14 +734,25 @@ function WorkForm({ onDone }: { onDone: (m: string) => void }) {
           </label>
         </div>
       </div>
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-6 flex h-10 items-center gap-2 rounded-full bg-foreground px-6 text-xs tracking-[0.02em] text-background transition-colors hover:bg-muted-foreground disabled:opacity-50"
-      >
-        <Icon name="upload" size={14} />
-        {busy ? "Caricamento…" : "Carica lavoro"}
-      </button>
+      <div className="mt-6 flex gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="flex h-10 items-center gap-2 rounded-full bg-foreground px-6 text-xs tracking-[0.02em] text-background transition-colors hover:bg-muted-foreground disabled:opacity-50"
+        >
+          <Icon name={work ? "check" : "upload"} size={14} />
+          {busy ? "Salvataggio…" : work ? "Salva modifiche" : "Carica lavoro"}
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex h-10 items-center rounded-full border border-border px-6 text-xs tracking-[0.02em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+          >
+            Annulla
+          </button>
+        )}
+      </div>
     </form>
   );
 }

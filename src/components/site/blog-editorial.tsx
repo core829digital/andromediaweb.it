@@ -11,6 +11,8 @@ export interface PostItem {
   coverUrl?: string;
   tags?: string[];
   status: "draft" | "published";
+  /** Data di pubblicazione scelta in backoffice; in assenza, la data di creazione. */
+  publishedAt?: number | null;
   createdAt: number;
 }
 
@@ -52,9 +54,10 @@ function Cover({
 }
 
 function Meta({ post }: { post: PostItem }) {
+  const ts = post.publishedAt ?? post.createdAt;
   return (
     <p className="font-sans text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-      <time dateTime={new Date(post.createdAt).toISOString()}>{formatDate(post.createdAt)}</time>
+      <time dateTime={new Date(ts).toISOString()}>{formatDate(ts)}</time>
       {post.tags?.length ? ` — ${post.tags.slice(0, 2).join(" · ")}` : ""}
     </p>
   );

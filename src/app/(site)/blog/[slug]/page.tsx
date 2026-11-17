@@ -23,6 +23,7 @@ export async function generateMetadata({
   const title = post.title;
   const description = post.excerpt || post.content.slice(0, 155);
   const url = `/blog/${post.slug}`;
+  const displayTs = post.publishedAt ?? post.createdAt;
   return {
     title,
     description,
@@ -34,7 +35,7 @@ export async function generateMetadata({
       siteName: site.name,
       locale: "it_IT",
       url,
-      publishedTime: new Date(post.createdAt).toISOString(),
+      publishedTime: new Date(displayTs).toISOString(),
       modifiedTime: new Date(post.updatedAt ?? post.createdAt).toISOString(),
       ...(post.tags?.length ? { tags: post.tags.slice(0, 8) } : {}),
       images: [{ url: post.coverUrl || "/opengraph-image.png", width: 1200, height: 630, alt: title }],
@@ -59,7 +60,8 @@ export default async function BlogPostPage({
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
-  const published = new Date(post.createdAt).toLocaleDateString("it-IT", {
+  const displayTs = post.publishedAt ?? post.createdAt;
+  const published = new Date(displayTs).toLocaleDateString("it-IT", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -81,7 +83,7 @@ export default async function BlogPostPage({
               headline: post.title,
               description: post.excerpt,
               image: post.coverUrl ? [post.coverUrl] : undefined,
-              datePublished: new Date(post.createdAt).toISOString(),
+              datePublished: new Date(displayTs).toISOString(),
               dateModified: new Date(post.updatedAt ?? post.createdAt).toISOString(),
               inLanguage: "it-IT",
               author: { "@id": `${site.url}/#organizzazione` },
@@ -122,7 +124,7 @@ export default async function BlogPostPage({
           </h1>
 
           <p className="mt-5 font-sans text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            <time dateTime={new Date(post.createdAt).toISOString()}>{published}</time>
+            <time dateTime={new Date(displayTs).toISOString()}>{published}</time>
             {post.tags?.length ? ` — ${post.tags.join(" · ")}` : ""}
           </p>
 

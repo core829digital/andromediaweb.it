@@ -11,6 +11,8 @@ export interface PostRecord {
   coverUrl?: string;
   tags?: string[];
   status: "draft" | "published";
+  /** Data di pubblicazione esplicita; in assenza si usa createdAt. */
+  publishedAt?: number | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -24,6 +26,7 @@ export interface WorkRecord {
   description: string;
   imageUrl?: string;
   featured: boolean;
+  sortOrder?: number;
   createdAt: number;
 }
 

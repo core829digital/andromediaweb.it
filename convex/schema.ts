@@ -11,6 +11,8 @@ export default defineSchema({
     coverUrl: v.optional(v.string()),
     tags: v.optional(v.array(v.string())),
     status: v.union(v.literal("draft"), v.literal("published")),
+    /** Data di pubblicazione scelta dall'amministratore (ms). Se assente si usa createdAt. */
+    publishedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_slug", ["slug"]).index("by_status", ["status"]),
@@ -24,6 +26,8 @@ export default defineSchema({
     imageStorageId: v.optional(v.id("_storage")),
     imageUrl: v.optional(v.string()),
     featured: v.boolean(),
+    /** Ordinamento manuale: minore = più in alto nel portfolio. */
+    sortOrder: v.optional(v.number()),
     createdAt: v.number(),
   }).index("by_created", ["createdAt"]),
 

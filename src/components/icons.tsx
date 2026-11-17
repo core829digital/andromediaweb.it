@@ -25,6 +25,8 @@ export type IconName =
   | "clock"
   | "arrow-right"
   | "arrow-up-right"
+  | "chevron-up"
+  | "chevron-down"
   | "check"
   | "plus"
   | "close"
@@ -112,7 +114,7 @@ const P: Record<IconName, D> = {
   ],  clock: [
     "M12 3.5A8.5 8.5 0 1 0 12 20.5 8.5 8.5 0 0 0 12 3.5z",
     "M12 7.5V12l3 2",
-  ],  "arrow-right": ["M4 12h16", "M13 5l7 7-7 7"],  "arrow-up-right": ["M7 17 17 7", "M9 7h8v8"],  check: ["m5 12.5 4.5 5L19 6.5"],  plus: ["M12 4v16", "M4 12h16"],  close: ["M5 5l14 14", "M19 5 5 19"],  menu: ["M3.5 8h17", "M3.5 16h17", "M3.5 12h9"],  external: [
+  ],  "arrow-right": ["M4 12h16", "M13 5l7 7-7 7"],  "arrow-up-right": ["M7 17 17 7", "M9 7h8v8"],  "chevron-up": ["m6 15 6-6 6 6"],  "chevron-down": ["m6 9 6 6 6-6"],  check: ["m5 12.5 4.5 5L19 6.5"],  plus: ["M12 4v16", "M4 12h16"],  close: ["M5 5l14 14", "M19 5 5 19"],  menu: ["M3.5 8h17", "M3.5 16h17", "M3.5 12h9"],  external: [
     "M10 5H5v14h14v-5",
     "M14 4h6v6",
     "M20 4 11 13",

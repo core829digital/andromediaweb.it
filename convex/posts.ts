@@ -13,11 +13,14 @@ export const generateUploadUrl = mutation({
 export const listPublished = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db
+    const all = await ctx.db
       .query("posts")
       .withIndex("by_status", (q) => q.eq("status", "published"))
-      .order("desc")
       .collect();
+    // Ordina per data di pubblicazione (fallback: data di creazione), la più recente prima.
+    return all.sort(
+      (a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt)
+    );
   },
 });
 
@@ -70,6 +73,7 @@ export const create = mutation({
     coverStorageId: v.optional(v.id("_storage")),
     tags: v.optional(v.array(v.string())),
     status: v.union(v.literal("draft"), v.literal("published")),
+    publishedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     assertGuard(args.guard);
@@ -84,10 +88,12 @@ export const create = mutation({
     if (args.coverStorageId) {
       coverUrl = (await ctx.storage.getUrl(args.coverStorageId)) ?? undefined;
     }
+    const publishedAt = args.publishedAt ?? (args.status === "published" ? now : undefined);
     return await ctx.db.insert("posts", {
       ...data,
       coverStorageId: args.coverStorageId,
       coverUrl,
+      ...(publishedAt !== undefined ? { publishedAt } : {}),
       createdAt: now,
       updatedAt: now,
     });
@@ -105,6 +111,8 @@ export const update = mutation({
     coverStorageId: v.optional(v.id("_storage")),
     tags: v.optional(v.array(v.string())),
     status: v.union(v.literal("draft"), v.literal("published")),
+    /** numero = imposta, null = cancella, assente = mantieni quella attuale. */
+    publishedAt: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, args) => {
     assertGuard(args.guard);
@@ -117,6 +125,7 @@ export const update = mutation({
       ...data,
       coverStorageId: args.coverStorageId,
       ...(coverUrl ? { coverUrl } : {}),
+      ...(args.publishedAt !== undefined ? { publishedAt: args.publishedAt ?? undefined } : {}),
       updatedAt: Date.now(),
     });
   },

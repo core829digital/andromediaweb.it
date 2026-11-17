@@ -41,6 +41,8 @@ export interface PostInput {
   tags: string; // separati da virgola
   status: "draft" | "published";
   coverStorageId?: string;
+  /** yyyy-mm-dd; stringa vuota = nessuna data esplicita (null → usa la data di creazione). */
+  publishedAt?: string | null;
 }
 
 export async function postSave(id: string | null, data: PostInput): Promise<ActionResult> {
@@ -62,6 +64,13 @@ export async function postSave(id: string | null, data: PostInput): Promise<Acti
       tags,
       status: data.status === "published" ? ("published" as const) : ("draft" as const),
       ...(data.coverStorageId ? { coverStorageId: data.coverStorageId } : {}),
+      ...(data.publishedAt !== undefined
+        ? {
+            publishedAt: data.publishedAt
+              ? new Date(`${data.publishedAt}T12:00:00`).getTime()
+              : null,
+          }
+        : {}),
     };
     if (!args.slug) throw new Error("Slug non valido.");
 
@@ -133,6 +142,47 @@ export async function workCreate(data: WorkInput): Promise<ActionResult> {
       ...(data.imageStorageId ? { imageStorageId: data.imageStorageId } : {}),
     });
     await audit(email, "work.create", title);
+    bustSiteCache();
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Modifica di un lavoro esistente: senza nuova immagine conserva quella attuale. */
+export async function workUpdate(id: string, data: WorkInput): Promise<ActionResult> {
+  try {
+    const email = await requireAdmin();
+    const title = sanitizeText(data.title, 120);
+    const client = sanitizeText(data.client, 120);
+    if (!title || !client) throw new Error("Titolo e cliente sono obbligatori.");
+    const url = sanitizeText(data.url, 400);
+    if (url && !isHttpUrl(url)) throw new Error("URL progetto non valido (deve iniziare con http/https).");
+    await convexMutate("portfolio:update", {
+      id,
+      title,
+      client,
+      url,
+      category: sanitizeText(data.category, 40),
+      description: sanitizeText(data.description, 800),
+      featured: data.featured === true,
+      ...(data.imageStorageId ? { imageStorageId: data.imageStorageId } : {}),
+    });
+    await audit(email, "work.update", title);
+    bustSiteCache();
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** Ordinamento manuale: ids = ordine completo desiderato (il primo è in cima). */
+export async function workReorder(ids: string[]): Promise<ActionResult> {
+  try {
+    const email = await requireAdmin();
+    if (!Array.isArray(ids) || ids.length === 0) throw new Error("Ordine non valido.");
+    await convexMutate("portfolio:reorder", { ids });
+    await audit(email, "work.reorder", `${ids.length} lavori`);
     bustSiteCache();
     return { ok: true };
   } catch (err) {
