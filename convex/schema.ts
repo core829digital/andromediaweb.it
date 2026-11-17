@@ -13,6 +13,8 @@ export default defineSchema({
     status: v.union(v.literal("draft"), v.literal("published")),
     /** Data di pubblicazione scelta dall'amministratore (ms). Se assente si usa createdAt. */
     publishedAt: v.optional(v.number()),
+    /** Ordinamento manuale: minore = più in alto nel blog. */
+    sortOrder: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_slug", ["slug"]).index("by_status", ["status"]),

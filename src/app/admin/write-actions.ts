@@ -112,6 +112,20 @@ export async function postRemove(id: string): Promise<ActionResult> {
   }
 }
 
+/** Ordinamento manuale del blog: ids = ordine completo desiderato (il primo è in cima). */
+export async function postReorder(ids: string[]): Promise<ActionResult> {
+  try {
+    const email = await requireAdmin();
+    if (!Array.isArray(ids) || ids.length === 0) throw new Error("Ordine non valido.");
+    await convexMutate("posts:reorder", { ids });
+    await audit(email, "post.reorder", `${ids.length} post`);
+    bustSiteCache();
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
 /* ========================= Portfolio ========================= */
 
 export interface WorkInput {

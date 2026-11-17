@@ -10,6 +10,28 @@ export const generateUploadUrl = mutation({
   },
 });
 
+type PostDoc = {
+  publishedAt?: number;
+  sortOrder?: number;
+  createdAt: number;
+};
+
+/** Ordine condiviso: se almeno un post ha un ordine manuale vince quello
+ *  (i post senza sortOrder vanno in fondo); altrimenti si segue la data di
+ *  pubblicazione (fallback: data di creazione), la più recente prima. */
+function sortPosts(posts: PostDoc[]): PostDoc[] {
+  if (posts.some((p) => p.sortOrder != null)) {
+    return posts.sort(
+      (a, b) =>
+        (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity) ||
+        (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt)
+    );
+  }
+  return posts.sort(
+    (a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt)
+  );
+}
+
 export const listPublished = query({
   args: {},
   handler: async (ctx) => {
@@ -17,17 +39,25 @@ export const listPublished = query({
       .query("posts")
       .withIndex("by_status", (q) => q.eq("status", "published"))
       .collect();
-    // Ordina per data di pubblicazione (fallback: data di creazione), la più recente prima.
-    return all.sort(
-      (a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt)
-    );
+    return sortPosts(all);
   },
 });
 
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("posts").order("desc").collect();
+    return sortPosts(await ctx.db.query("posts").collect());
+  },
+});
+
+/** Salvataggio dell'ordine manuale: l'array contiene gli id nel nuovo ordine. */
+export const reorder = mutation({
+  args: { guard: v.string(), ids: v.array(v.id("posts")) },
+  handler: async (ctx, { guard, ids }) => {
+    assertGuard(guard);
+    for (let i = 0; i < ids.length; i++) {
+      await ctx.db.patch(ids[i], { sortOrder: i });
+    }
   },
 });
 
@@ -74,6 +104,7 @@ export const create = mutation({
     tags: v.optional(v.array(v.string())),
     status: v.union(v.literal("draft"), v.literal("published")),
     publishedAt: v.optional(v.number()),
+    sortOrder: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     assertGuard(args.guard);
@@ -89,11 +120,19 @@ export const create = mutation({
       coverUrl = (await ctx.storage.getUrl(args.coverStorageId)) ?? undefined;
     }
     const publishedAt = args.publishedAt ?? (args.status === "published" ? now : undefined);
+    // Se è attivo l'ordine manuale, il nuovo post entra in cima all'elenco.
+    let sortOrder: number | undefined = args.sortOrder;
+    if (sortOrder === undefined) {
+      const all = await ctx.db.query("posts").collect();
+      const manual = all.map((p) => p.sortOrder).filter((s): s is number => s != null);
+      if (manual.length > 0) sortOrder = Math.min(...manual) - 1;
+    }
     return await ctx.db.insert("posts", {
       ...data,
       coverStorageId: args.coverStorageId,
       coverUrl,
       ...(publishedAt !== undefined ? { publishedAt } : {}),
+      ...(sortOrder !== undefined ? { sortOrder } : {}),
       createdAt: now,
       updatedAt: now,
     });

@@ -10,6 +10,7 @@ import {
   postSave,
   postSetStatus,
   postRemove,
+  postReorder,
   workCreate,
   workUpdate,
   workReorder,
@@ -43,6 +44,7 @@ interface Post {
   tags?: string[];
   status: "draft" | "published";
   publishedAt?: number | null;
+  sortOrder?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -168,6 +170,7 @@ function BlogPanel() {
   const [editing, setEditing] = useState<Post | null>(null);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const c = client();
@@ -194,6 +197,19 @@ function BlogPanel() {
     if (!confirm("Eliminare definitivamente questo post?")) return;
     const r = await postRemove(id);
     setMessage(r.ok ? "Post eliminato" : `Errore: ${r.error}`);
+    if (r.ok) await load();
+  }
+
+  /** Sposta il post di una posizione (su/giù) e salva l'ordine completo. */
+  async function move(index: number, dir: -1 | 1) {
+    const target = index + dir;
+    if (target < 0 || target >= posts.length) return;
+    const ids = posts.map((p) => p._id);
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    setBusyId(posts[index]._id);
+    const r = await postReorder(ids);
+    setMessage(r.ok ? "Ordine salvato" : `Errore: ${r.error}`);
+    setBusyId(null);
     if (r.ok) await load();
   }
 
@@ -236,6 +252,10 @@ function BlogPanel() {
         />
       )}
 
+      <p className="micro-label">
+        Ordine mostrato nel sito — le frecce hanno la priorità sulla data di pubblicazione
+      </p>
+
       <div className="overflow-hidden rounded-2xl border border-border">
         {loading ? (
           <p className="micro-label p-8 text-center">Caricamento…</p>
@@ -247,6 +267,7 @@ function BlogPanel() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left">
+                <th className="micro-label w-16 p-4 font-normal">#</th>
                 <th className="micro-label p-4 font-normal">Titolo</th>
                 <th className="micro-label hidden p-4 font-normal md:table-cell">Stato</th>
                 <th className="micro-label hidden p-4 font-normal lg:table-cell">Data</th>
@@ -254,8 +275,28 @@ function BlogPanel() {
               </tr>
             </thead>
             <tbody>
-              {posts.map((p) => (
+              {posts.map((p, i) => (
                 <tr key={p._id} className="border-b border-border/60 last:border-0 hover:bg-muted/50">
+                  <td className="p-4 align-middle">
+                    <span className="flex flex-col gap-1">
+                      <button
+                        title="Sposta su"
+                        disabled={i === 0 || busyId !== null}
+                        onClick={() => move(i, -1)}
+                        className="flex h-5 w-7 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-30"
+                      >
+                        <Icon name="chevron-up" size={11} />
+                      </button>
+                      <button
+                        title="Sposta giù"
+                        disabled={i === posts.length - 1 || busyId !== null}
+                        onClick={() => move(i, 1)}
+                        className="flex h-5 w-7 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:opacity-30"
+                      >
+                        <Icon name="chevron-down" size={11} />
+                      </button>
+                    </span>
+                  </td>
                   <td className="p-4">
                     <p className="font-medium">{p.title}</p>
                     <p className="font-mono text-[10px] text-muted-foreground">/{p.slug}</p>
