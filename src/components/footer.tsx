@@ -184,6 +184,13 @@ export function Footer({ info }: { info?: SiteGlobal }) {
                   resetSignal={resetKey}
                   className="origin-left scale-90"
                 />
+                <p className="text-[9px] leading-relaxed text-muted-foreground/70">
+                  Iscrivendoti accetti la{" "}
+                  <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-foreground">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
                 {signupError && <p className="text-[10px] text-muted-foreground">{signupError}</p>}
               </form>
             )}
