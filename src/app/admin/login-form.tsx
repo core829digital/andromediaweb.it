@@ -1,12 +1,21 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
 import { Icon } from "@/components/icons";
 import { LogoFull } from "@/components/logo";
+import { Turnstile } from "@/components/turnstile";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+
+  /* Ogni tentativo consuma il token: al fallimento il widget viene resettato. */
+  useEffect(() => {
+    if (state?.error) setResetKey((k) => k + 1);
+  }, [state]);
 
   return (
     <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-foreground px-5 text-background">
@@ -51,6 +60,14 @@ export function LoginForm() {
                 <Icon name="close" size={12} /> {state.error}
               </p>
             )}
+            <Turnstile
+              theme="dark"
+              size="flexible"
+              onToken={setTurnstileToken}
+              resetSignal={resetKey}
+              className="min-h-[65px]"
+            />
+            <input type="hidden" name="turnstileToken" value={turnstileToken} />
             <button
               type="submit"
               disabled={pending}

@@ -20,18 +20,21 @@ const sections = [
     h: "Quali dati trattiamo, in concreto",
     body: [
       "Dati di contatto che ci fornisci volontariamente (nome, indirizzo email, messaggio) tramite il form di contatto o i canali diretti. Vengono salvati nel database del sito e usati esclusivamente per risponderti e per l'eventuale successivo incarico.",
+      "Indirizzo email (ed eventualmente nome e gruppo) che ci fornisci iscrivendoti alla newsletter dal form in fondo al sito o su nostra richiesta esplicita. Resta nel database fino alla tua disiscrizione, che puoi fare in un click dal link presente in ogni email.",
       "Dati di utilizzo pseudonimizzati (pagine viste, click su sezioni e CTA, orario, eventuale pagina di provenienza): raccolti solo con il tuo consenso, con strumenti di prima parte, senza cookie e senza identificativi. Non contengono il tuo indirizzo IP e non permettono di risalire a te come persona.",
+      "Dati tecnici della richiesta elaborati da Cloudflare Turnstile, il servizio anti-bot che protegge il form contatti, l'iscrizione alla newsletter e l'accesso all'area riservata: serve a distinguere le persone dai bot e non usa i dati per profilarti.",
       "Dati degli amministratori: chi accede all'area riservata del sito lascia una traccia nel registro di sicurezza (email, azione, data e ora, indirizzo IP). Serve a proteggere il sito, non viene usato per altro.",
       "Preferenze locali (tema chiaro/scuro, scelte sul consenso): salvate solo nel tuo browser, non lasciano mai il tuo dispositivo.",
-      "NON trattiamo: dati sensibili, dati di minori intenzionalmente, dati raccolti da tracker di terze parti (non ne usiamo nessuno).",
+      "NON trattiamo: dati sensibili, dati di minori intenzionalmente, dati raccolti da tracker pubblicitari o di profilazione di terze parti (non ne usiamo nessuno).",
     ],
   },
   {
     h: "Finalità e base giuridica",
     body: [
       "Rispondere alle tue richieste e gestire eventuali incarichi (base giuridica: esecuzione di misure precontrattuali e del contratto, art. 6.1.b GDPR; per comunicazioni successive, eventuale consenso).",
+      "Inviarti la newsletter a cui ti sei iscritto (base giuridica: consenso, art. 6.1.a GDPR, revocabile in ogni momento con il link di disiscrizione presente in fondo a ogni email).",
       "Migliorare il sito con statistiche aggregate di prima parte (base giuridica: consenso, art. 6.1.a GDPR, revocabile dal link \"Preferenze cookie\" nel footer).",
-      "Sicurezza e prevenzione abusi (rate limiting, registro di sicurezza: interesse legittimo, art. 6.1.f GDPR).",
+      "Sicurezza e prevenzione abusi, inclusa la verifica anti-bot dei form (rate limiting, Turnstile, registro di sicurezza: interesse legittimo, art. 6.1.f GDPR).",
       "Adempimenti di legge (fatturazione e contabilità quando nasce un incarico: obbligo legale, art. 6.1.c GDPR).",
     ],
   },
@@ -39,13 +42,14 @@ const sections = [
     h: "Modalità del trattamento e sicurezza",
     body: [
       "Il trattamento avviene con strumenti informatici, per il tempo strettamente necessario alle finalità indicate. Adottiamo misure tecniche adeguate: comunicazioni cifrate (HTTPS), firme di autenticità sui dati di statistica, limitazione dei tentativi di accesso all'area riservata, sanitizzazione degli input, sessioni amministrative firmate e scadenza automatica.",
+      "L'invio delle newsletter avviene tramite un fornitore di posta transazionale professionale, che riceve solo l'indirizzo email e il contenuto della comunicazione per il tempo necessario alla consegna. La verifica anti-bot è affidata a Cloudflare Turnstile.",
       "Non vendiamo, non cediamo e non incrociamo i tuoi dati con terzi a fini di marketing.",
     ],
   },
   {
     h: "Dove sono i dati e per quanto tempo",
     body: [
-      "Il sito è pubblicato su piattaforme cloud di fornitori professionali (hosting applicativo e database), con accordi contrattuali che garantiscono il livello di protezione richiesto dal GDPR. I dati di contatto restano nel database fino a quando servono per gestire la richiesta (o fino alla tua richiesta di cancellazione); i dati di statistica sono cancellati dopo 90 giorni; i log di sicurezza dopo 90 giorni.",
+      "Il sito è pubblicato su piattaforme cloud di fornitori professionali (hosting applicativo e database), con accordi contrattuali che garantiscono il livello di protezione richiesto dal GDPR. I dati di contatto restano nel database fino a quando servono per gestire la richiesta (o fino alla tua richiesta di cancellazione); gli indirizzi email della newsletter restano fino alla disiscrizione; i dati di statistica sono cancellati dopo 90 giorni; i log di sicurezza dopo 90 giorni.",
       "Quando nasce un incarico, i dati necessari alla contabilità sono conservati per il periodo richiesto dalla legge fiscale (di norma 10 anni).",
     ],
   },
@@ -59,7 +63,10 @@ const sections = [
   {
     h: "Newsletter",
     body: [
-      "Il modulo newsletter in fondo alla pagina è attualmente in anteprima e non trasmette i dati inseriti ad alcun sistema: quando il servizio diventerà attivo, aggiorneremo questa informativa e chiederemo un consenso esplicito prima di registrare qualsiasi iscrizione.",
+      "Ti iscrivi dal form in fondo al sito (o su nostra richiesta esplicita, se hai già un rapporto con noi): raccogliamo l'indirizzo email e, se li fornisci, nome e gruppo di appartenenza. Usiamo questi dati solo per inviarti le nostre comunicazioni periodiche.",
+      "Ogni email contiene un link di disiscrizione automatico, personale e immediato: non serve scriverci, non serve motivare la scelta. Puoi anche chiedere la cancellazione completa scrivendo a toni@andromediaweb.it.",
+      "Non usiamo la newsletter per profilazione, non incrociamo gli iscritti con altre fonti e non cediamo l'elenco a nessuno. L'invio avviene con un fornitore di posta transazionale che tratta gli indirizzi solo per la consegna.",
+      "Il form di iscrizione è protetto da Cloudflare Turnstile per impedire iscrizioni automatiche da parte di bot.",
     ],
   },
   {

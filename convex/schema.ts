@@ -71,4 +71,75 @@ export default defineSchema({
     detail: v.optional(v.string()),
     ts: v.number(),
   }).index("by_ts", ["ts"]),
+
+  /** Iscritti alla newsletter (il token alimenta il link di disiscrizione). */
+  subscribers: defineTable({
+    email: v.string(),
+    name: v.optional(v.string()),
+    /** Gruppo di appartenenza (es. "Clienti", "Prospect"); assente = Generale. */
+    group: v.optional(v.string()),
+    status: v.union(v.literal("subscribed"), v.literal("unsubscribed")),
+    token: v.string(),
+    source: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_email", ["email"])
+    .index("by_status", ["status"])
+    .index("by_token", ["token"])
+    .index("by_created", ["createdAt"]),
+
+  /** Campagne newsletter: bozza → programmata → in invio → inviata (o parziale). */
+  campaigns: defineTable({
+    title: v.string(),
+    subject: v.string(),
+    previewText: v.optional(v.string()),
+    blocks: v.array(
+      v.object({
+        type: v.string(),
+        text: v.optional(v.string()),
+        url: v.optional(v.string()),
+        alt: v.optional(v.string()),
+        caption: v.optional(v.string()),
+        color: v.optional(v.string()),
+        size: v.optional(v.number()),
+      })
+    ),
+    /** "all" oppure il nome del gruppo. */
+    audience: v.string(),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("scheduled"),
+      v.literal("sending"),
+      v.literal("sent"),
+      v.literal("partial")
+    ),
+    scheduledAt: v.optional(v.number()),
+    startedAt: v.optional(v.number()),
+    sentAt: v.optional(v.number()),
+    totalCount: v.number(),
+    sentCount: v.number(),
+    failedCount: v.number(),
+    lastError: v.optional(v.string()),
+    createdBy: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_created", ["createdAt"])
+    .index("by_status_scheduled", ["status", "scheduledAt"]),
+
+  /** Conseguenze per destinatario: coda persistente e tracciamento dell'invio. */
+  campaignDeliveries: defineTable({
+    campaignId: v.id("campaigns"),
+    subscriberId: v.id("subscribers"),
+    email: v.string(),
+    name: v.optional(v.string()),
+    token: v.string(),
+    status: v.union(v.literal("pending"), v.literal("sent"), v.literal("failed")),
+    error: v.optional(v.string()),
+    sentAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_campaign_status", ["campaignId", "status"])
+    .index("by_campaign_email", ["campaignId", "email"]),
 });

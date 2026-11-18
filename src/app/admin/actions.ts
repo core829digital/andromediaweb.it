@@ -6,6 +6,7 @@ import { authenticate } from "@/lib/admin-credentials";
 import { adminCookie, createSessionToken, verifySessionToken } from "@/lib/auth";
 import { audit } from "@/lib/convex-server";
 import { clientIp, rateLimit, rateLimitReset } from "@/lib/security";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export interface LoginState {
   error?: string;
@@ -23,6 +24,13 @@ export async function login(
   const ip = clientIp(h);
   if (!rateLimit(`login:${ip}`, 5, 15 * 60_000)) {
     return { error: "Troppi tentativi di accesso. Riprova tra 15 minuti." };
+  }
+
+  // verifica anti-bot (Cloudflare Turnstile) prima di controllare le credenziali
+  const turnstileToken = formData.get("turnstileToken");
+  if (!(await verifyTurnstile(turnstileToken, ip))) {
+    void audit(`sconosciuto:${emailRaw.slice(0, 60)}`, "login.turnstile", ip);
+    return { error: "Verifica di sicurezza non riuscita. Riprova." };
   }
 
   const admin = authenticate(emailRaw, password);

@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import { convexMutate } from "@/lib/convex-server";
 import { clientIp, isEmail, rateLimit, sanitizeText } from "@/lib/security";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 /**
- * Endpoint contatti: valida, sanifica, anti-spam (honeypot + rate limit)
+ * Endpoint contatti: valida, sanifica, anti-spam (honeypot + Turnstile + rate limit)
  * e inoltra a Convex con la guardia di sicurezza server-side.
  */
 export async function POST(req: NextRequest): Promise<Response> {
@@ -22,6 +23,14 @@ export async function POST(req: NextRequest): Promise<Response> {
   // honeypot: i bot riempiono campi nascosti — risposta finta e scarto silenzioso
   if (typeof body.company === "string" && body.company.length > 0) {
     return Response.json({ ok: true });
+  }
+
+  // verifica anti-bot (Cloudflare Turnstile)
+  if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+    return Response.json(
+      { ok: false, error: "Verifica di sicurezza non riuscita. Ricarica la pagina e riprova." },
+      { status: 403 }
+    );
   }
 
   const name = sanitizeText(body.name, 100);

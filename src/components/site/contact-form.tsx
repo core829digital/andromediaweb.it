@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { site } from "@/lib/site-data";
+import { Turnstile } from "@/components/turnstile";
 
 export function ContactForm() {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
   const [form, setForm] = useState({ name: "", email: "", message: "", company: "" });
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -17,13 +20,14 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, source: "contatti" }),
+        body: JSON.stringify({ ...form, turnstileToken, source: "contatti" }),
       });
       const data = (await res.json()) as { ok: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "errore");
       setState("sent");
     } catch (err) {
       setError(err instanceof Error && err.message !== "errore" ? err.message : "");
+      setResetKey((k) => k + 1);
       setState("error");
     }
   }
@@ -84,6 +88,7 @@ export function ContactForm() {
         onChange={(e) => setForm({ ...form, message: e.target.value })}
         className="w-full rounded-xl border border-border bg-transparent px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground"
       />
+      <Turnstile onToken={setTurnstileToken} resetSignal={resetKey} className="min-h-[65px]" />
       <button
         type="submit"
         disabled={state === "sending"}

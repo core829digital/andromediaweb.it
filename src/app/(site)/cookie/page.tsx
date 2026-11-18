@@ -35,11 +35,12 @@ const sections = [
     ],
   },
   {
-    h: "Strumenti di terze parti assenti",
+    h: "Strumenti di terze parti",
     body: [
       "Per completezza, ecco cosa NON usiamo: Google Analytics, pixel Meta/Facebook o LinkedIn, widget social incorporati, mappe o traduzioni incorporate, cookie pubblicitari di terze parti.",
+      "L'unico servizio esterno è Cloudflare Turnstile, attivo solo sui form (contatti, iscrizione newsletter) e sull'accesso all'area riservata. È una verifica anti-bot: carica uno script da challenges.cloudflare.com, non installa cookie di profilazione e non traccia la tua navigazione. Non richiede consenso perché serve esclusivamente alla sicurezza del sito (interesse legittimo).",
       "I caratteri tipografici sono serviti direttamente dal nostro server (self-hosted): nessuna richiesta verso Google o altri fornitori durante la navigazione.",
-      "Se in futuro attiveremo servizi di terze parti, aggiorneremo questa pagina e ti chiederemo nuovamente il consenso prima di qualsiasi attivazione.",
+      "Se in futuro attiveremo altri servizi di terze parti, aggiorneremo questa pagina e ti chiederemo nuovamente il consenso prima di qualsiasi attivazione.",
     ],
   },
   {

@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { LogoFull } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { OpenConsentButton } from "@/components/site/cookie-banner";
+import { Turnstile } from "@/components/turnstile";
 import { site } from "@/lib/site-data";
 import type { SiteGlobal } from "@/lib/site-settings";
 
@@ -31,8 +32,34 @@ const linkGroups = [
 export function Footer({ info }: { info?: SiteGlobal }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [signupError, setSignupError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
   const [year, setYear] = useState<number | null>(null);
   useEffect(() => setYear(new Date().getFullYear()), []);
+
+  async function subscribe(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.includes("@")) return;
+    setSending(true);
+    setSignupError("");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, turnstileToken }),
+      });
+      const data = (await res.json()) as { ok: boolean; error?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error ?? "Errore di iscrizione.");
+      setSubscribed(true);
+    } catch (err) {
+      setSignupError(err instanceof Error ? err.message : "Errore di iscrizione.");
+      setResetKey((k) => k + 1);
+    } finally {
+      setSending(false);
+    }
+  }
 
   const brandName = info?.name ?? site.name;
   const contactEmail = info?.email ?? site.contact.email;
@@ -121,28 +148,43 @@ export function Footer({ info }: { info?: SiteGlobal }) {
                 <Icon name="check" size={13} /> Iscrizione avvenuta
               </p>
             ) : (
-              <form
-                className="flex gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (email.includes("@")) setSubscribed(true);
-                }}
-              >
+              <form className="space-y-2" onSubmit={subscribe}>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="la-tua@email.it"
+                    className="h-9 w-full rounded-lg border border-border bg-transparent px-3 text-xs outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Iscriviti"
+                    disabled={sending}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-muted-foreground disabled:opacity-50"
+                  >
+                    <Icon name={sending ? "clock" : "arrow-right"} size={14} />
+                  </button>
+                </div>
+                {/* honeypot anti-spam */}
                 <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="la-tua@email.it"
-                  className="h-9 w-full rounded-lg border border-border bg-transparent px-3 text-xs outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  value=""
+                  onChange={() => {}}
+                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
                 />
-                <button
-                  type="submit"
-                  aria-label="Iscriviti"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-muted-foreground"
-                >
-                  <Icon name="arrow-right" size={14} />
-                </button>
+                <Turnstile
+                  size="compact"
+                  language="it"
+                  onToken={setTurnstileToken}
+                  resetSignal={resetKey}
+                  className="origin-left scale-90"
+                />
+                {signupError && <p className="text-[10px] text-muted-foreground">{signupError}</p>}
               </form>
             )}
             <p className="text-[10px] text-muted-foreground/70">

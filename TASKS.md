@@ -1,10 +1,16 @@
 # Tasks — Andromedia Web 2.0
 
 ## Aperti
+- [ ] **Newsletter — invio reale:** creare l'account Resend, verificare il dominio `andromediaweb.it` e impostare su Convex produzione `RESEND_API_KEY` e `AW_EMAIL_FROM` (`npx convex env set NOME valore --prod`). Finché mancano, l'invio resta in errore con messaggio esplicito in campagna.
+- [ ] **Turnstile su produzione:** aggiungere su Vercel `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = `0x4AAAAAAGGsWsmU93j0nwnB` e `AW_TURNSTILE_SECRET` = `0x4AAAAAAGGsWkTrcLYzDjGFAvg-PwKgFO4`, poi Redeploy. (In locale sono già in `.env.local`.)
 - [ ] **Servizi — inizio anticipato:** far partire le card dei servizi un po' prima (arrivo della sezione / inizio animazione).
 - [ ] **Upgrade di sicurezza Next.js:** Next 16.4.3 ha una vulnerabilità nota segnalata dal build; valutare `next up` (aggiornamento in background).
+- [ ] **Password admin nel codice:** valutare la rimozione di `DEFAULT_ADMINS` e l'uso esclusivo di `AW_ADMIN_USERS` su Vercel.
 
 ## Completati
+- [x] Backoffice — Newsletter: nuova voce di menu con elenco campagne (Bozza/Programmata/In invio/Inviata/Inviata con errori), azioni Modifica/Duplica/Elimina, pulsante "Creare una nuova newsletter" e gestione iscritti (aggiunta con nome e gruppo, rimozione, stato attivo/disiscritto). Editor guidato in 3 passi: informazioni (titolo interno, oggetto, anteprima, destinatari tutti o gruppo), composizione a blocchi (titoli, testi, immagini, pulsanti colorati, separatori, spazi) con anteprima email dal vero renderer, email di prova e `{{nome}}` personalizzato; riepilogo con invio immediato o programmato (data + ora). Invio in background a lotti di 25 con cron ogni minuto, conteggi e stato aggiornati fino a "Inviata", link di disiscrizione automatico e `List-Unsubscribe` in ogni email. Letture protette da guardia (email e bozze non accessibili dal browser). Iscrizione reale dal footer con endpoint `/api/newsletter` + honeypot + rate limit, pagina `/newsletter/disiscrizione` con token.
+- [x] Cloudflare Turnstile su login admin, iscrizione newsletter e form contatti: widget client condiviso, verifica server-side su `siteverify` (fail-closed), reset del token dopo ogni tentativo, secret solo lato server (`AW_TURNSTILE_SECRET`), site key pubblica. Verificato: senza token il login viene rifiutato.
+- [x] GDPR: aggiornate Privacy Policy (newsletter reale, Turnstile, fornitori di invio, conservazione fino alla disiscrizione) e Cookie Policy (Turnstile come unico servizio esterno, senza cookie di profilazione). Ultima modifica: 18/11/2026.
 - [x] Backoffice — Portfolio: modifica dei lavori esistenti (pulsante Modifica su ogni card, form precompilato, immagine conservata se non sostituita) e ordinamento manuale con frecce Sposta su/giù (`sortOrder` su Convex, persistito e rispecchiato nel frontend). Pulsante "Nuovo lavoro" apre il form solo quando serve.
 - [x] Backoffice — Blog: campo "Data di pubblicazione" nell'editor dei post; definisce l'ordine nel blog pubblico (i post senza data usano la data di creazione). Data visibile nella tabella del backoffice, nel badge del blog, nell'articolo singolo e nel JSON-LD (`publishedAt ?? createdAt`).
 - [x] Backoffice — Blog: ordinamento manuale con frecce Sposta su/giù nella tabella (`sortOrder` su Convex; l'ordine manuale ha la priorità sulla data; i nuovi post entrano in cima quando l'ordine manuale è attivo).

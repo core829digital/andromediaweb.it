@@ -7,16 +7,18 @@ import { DashboardView } from "./dashboard-view";
 import { SeoView } from "./seo-view";
 import { SettingsView } from "./settings-view";
 import { SecurityView } from "./security-view";
+import { NewsletterView } from "./newsletter-view";
 import { LogoMark } from "@/components/logo";
 import { Icon, type IconName } from "@/components/icons";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 
-type ViewKey = "dashboard" | "contenuti" | "seo" | "impostazioni" | "sicurezza";
+type ViewKey = "dashboard" | "contenuti" | "newsletter" | "seo" | "impostazioni" | "sicurezza";
 
 const NAV: Array<{ key: ViewKey; label: string; icon: IconName }> = [
   { key: "dashboard", label: "Dashboard", icon: "gauge" },
   { key: "contenuti", label: "Contenuti", icon: "folder" },
+  { key: "newsletter", label: "Newsletter", icon: "mail" },
   { key: "seo", label: "SEO & Metatags", icon: "search" },
   { key: "impostazioni", label: "Impostazioni", icon: "sliders" },
   { key: "sicurezza", label: "Sicurezza", icon: "shield" },
@@ -213,6 +215,7 @@ export function AdminShell({ email }: { email: string }) {
         <div className="p-5 md:p-8">
           {view === "dashboard" && <DashboardView />}
           {view === "contenuti" && <AdminDashboard email={email} embedded />}
+          {view === "newsletter" && <NewsletterView email={email} />}
           {view === "seo" && <SeoView />}
           {view === "impostazioni" && <SettingsView />}
           {view === "sicurezza" && <SecurityView />}
