@@ -222,20 +222,73 @@ function renderText(opts: { subject: string; blocks: Block[]; unsubscribeUrl: st
 
 /* ========================= Invio via provider HTTP ========================= */
 
-async function sendViaProvider(opts: {
-  to: string;
-  subject: string;
-  html: string;
-  text: string;
-  unsubscribeUrl: string;
-}): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY ?? "";
-  if (!apiKey) {
-    throw new Error(
-      "Invio email non configurato: manca RESEND_API_KEY nel deployment Convex (npx convex env set RESEND_API_KEY ... --prod)."
-    );
+/** "Nome <email@dominio>" oppure "email@dominio" → { name, email }. */
+function parseFrom(raw: string): { email: string; name?: string } {
+  const match = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (match) {
+    const name = match[1].trim();
+    return { email: match[2].trim(), ...(name ? { name } : {}) };
   }
-  const from = process.env.AW_EMAIL_FROM ?? "Andromedia Web <onboarding@resend.dev>";
+  return { email: raw.trim() };
+}
+
+/** Mailjet v3.1 Send API (Basic auth: API Key + Secret Key). */
+async function sendViaMailjet(
+  opts: { to: string; subject: string; html: string; text: string; unsubscribeUrl: string },
+  fromRaw: string,
+  apiKey: string,
+  apiSecret: string
+): Promise<void> {
+  const from = parseFrom(fromRaw);
+  const res = await fetch("https://api.mailjet.com/v3.1/send", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${btoa(`${apiKey}:${apiSecret}`)}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      SandboxMode: false,
+      Messages: [
+        {
+          From: { Email: from.email, ...(from.name ? { Name: from.name } : {}) },
+          To: [{ Email: opts.to }],
+          Subject: opts.subject,
+          TextPart: opts.text,
+          HTMLPart: opts.html,
+          Headers: {
+            "List-Unsubscribe": `<${opts.unsubscribeUrl}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        },
+      ],
+    }),
+  });
+
+  const raw = await res.text();
+  if (!res.ok) {
+    throw new Error(`Mailjet: HTTP ${res.status} ${raw.slice(0, 260)}`);
+  }
+  let data: any = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    /* risposta non JSON: sotto controllo dello status */
+  }
+  const message = data?.Messages?.[0];
+  if (message && message.Status !== "success") {
+    const detail = (message.Errors ?? [])
+      .map((e: any) => [e.ErrorIdentifier, e.ErrorMessage].filter(Boolean).join(": "))
+      .join("; ");
+    throw new Error(`Mailjet: invio rifiutato — ${detail || "errore sconosciuto"}`);
+  }
+}
+
+/** Resend (fallback, se configurato al posto di Mailjet). */
+async function sendViaResend(
+  opts: { to: string; subject: string; html: string; text: string; unsubscribeUrl: string },
+  from: string,
+  apiKey: string
+): Promise<void> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -258,6 +311,31 @@ async function sendViaProvider(opts: {
     const detail = (await res.text()).slice(0, 280);
     throw new Error(`Provider email: ${res.status} ${detail}`);
   }
+}
+
+async function sendViaProvider(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  unsubscribeUrl: string;
+}): Promise<void> {
+  const mailjetKey = process.env.MAILJET_API_KEY ?? "";
+  const mailjetSecret = process.env.MAILJET_API_SECRET ?? "";
+  const resendKey = process.env.RESEND_API_KEY ?? "";
+  const from = process.env.AW_EMAIL_FROM ?? "Andromedia Web <studio@andromediaweb.it>";
+
+  if (mailjetKey && mailjetSecret) {
+    await sendViaMailjet(opts, from, mailjetKey, mailjetSecret);
+    return;
+  }
+  if (resendKey) {
+    await sendViaResend(opts, from, resendKey);
+    return;
+  }
+  throw new Error(
+    "Invio email non configurato: imposta MAILJET_API_KEY e MAILJET_API_SECRET nel deployment Convex (npx convex env set MAILJET_API_KEY ... --prod)."
+  );
 }
 
 /* ========================= Query protette (solo server Next) ========================= */
@@ -783,5 +861,67 @@ export const sendTest = action({
       unsubscribeUrl,
     });
     return true;
+  },
+});
+
+/* ========================= Diagnostica provider ========================= */
+
+/** Verifica credenziali e mittente configurati, senza inviare email. */
+export const mailerCheck = action({
+  args: { guard: v.string() },
+  handler: async (_ctx, { guard }) => {
+    assertGuard(guard);
+    const mailjetKey = process.env.MAILJET_API_KEY ?? "";
+    const mailjetSecret = process.env.MAILJET_API_SECRET ?? "";
+    const resendKey = process.env.RESEND_API_KEY ?? "";
+    const fromRaw = process.env.AW_EMAIL_FROM ?? "Andromedia Web <studio@andromediaweb.it>";
+    const from = parseFrom(fromRaw);
+
+    if (!mailjetKey || !mailjetSecret) {
+      return {
+        provider: resendKey ? "resend" : "none",
+        from,
+        ok: Boolean(resendKey),
+        senders: [] as Array<{ email: string; name?: string; status?: string }>,
+        note: resendKey
+          ? "Mailjet non configurato: verrà usato Resend."
+          : "Nessun provider configurato (MAILJET_API_KEY/MAILJET_API_SECRET mancanti).",
+      };
+    }
+
+    const res = await fetch("https://api.mailjet.com/v3/REST/sender?Limit=100", {
+      headers: { Authorization: `Basic ${btoa(`${mailjetKey}:${mailjetSecret}`)}` },
+    });
+    const raw = await res.text();
+    if (!res.ok) {
+      return {
+        provider: "mailjet",
+        from,
+        ok: false,
+        senders: [] as Array<{ email: string; name?: string; status?: string }>,
+        note: `Credenziali rifiutate o API non raggiungibile: HTTP ${res.status} ${raw.slice(0, 200)}`,
+      };
+    }
+    let data: any = null;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      /* ignore */
+    }
+    const senders = ((data?.Data ?? []) as any[]).map((s) => ({
+      email: String(s.Email ?? ""),
+      ...(s.Name ? { name: String(s.Name) } : {}),
+      status: s.Status ? String(s.Status) : undefined,
+    }));
+    const match = senders.find((s) => s.email.toLowerCase() === from.email.toLowerCase());
+    return {
+      provider: "mailjet",
+      from,
+      ok: Boolean(match && (match.status ?? "").toLowerCase() === "active"),
+      senders,
+      note: match
+        ? `Mittente ${from.email} presente (stato: ${match.status ?? "sconosciuto"}).`
+        : `Mittente ${from.email} NON presente tra i sender validati Mailjet.`,
+    };
   },
 });
