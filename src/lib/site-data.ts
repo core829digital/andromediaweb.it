@@ -1,8 +1,8 @@
 export const site = {
   name: "Andromedia Web",
   legalName: "Andromeda di Toni Serban",
-  /** URL canonico: override con NEXT_PUBLIC_SITE_URL finché il dominio definitivo non è attivo. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://andromediaweb.it",
+  /** URL canonico (dominio attivo, servito su www). Override con NEXT_PUBLIC_SITE_URL. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.andromediaweb.it",
   claim: "The future is now",
   description:
     "Agenzia di marketing e sviluppo web: Brand Identity, SEO, Social Media, Advertising, Intelligenza Artificiale e Sviluppo Siti Web ed E-Commerce.",
