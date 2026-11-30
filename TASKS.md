@@ -8,10 +8,10 @@
 - [ ] **Vercel — variabili ambiente:** impostare `NEXT_PUBLIC_SITE_URL` = `https://www.andromediaweb.it` (oggi punta a `andromediaweb-it.vercel.app`), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `AW_TURNSTILE_SECRET`, poi Redeploy.
 - [ ] **Newsletter — mittente definitivo:** `AW_SITE_ORIGIN` su Convex produzione aggiornato a `https://www.andromediaweb.it` (fatto il 21/11/2026): i link di disiscrizione usano il dominio reale.
 - [ ] **Servizi — inizio anticipato:** far partire le card dei servizi un po' prima (arrivo della sezione / inizio animazione).
-- [ ] **Upgrade di sicurezza Next.js:** Next 16.4.3 ha una vulnerabilità nota segnalata dal build; valutare `next up` (aggiornamento in background).
 - [ ] **Password admin nel codice:** valutare la rimozione di `DEFAULT_ADMINS` e l'uso esclusivo di `AW_ADMIN_USERS` su Vercel.
 
 ## Completati
+- [x] **Upgrade di sicurezza Next.js:** 16.4.3 → 16.4.6 (con `eslint-config-next` 16.4.6); risolte le advisory GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2. Build verificata (30/11/2026). Restano 12 avvisi "moderate" solo in strumenti di sviluppo (CLI shadcn, typescript-eslint), non inclusi nel sito pubblicato.
 - [x] Backoffice — **Analisi e-commerce**: nuova vista con notifiche (badge non lette nel menu desktop e mobile), KPI, grafico 30 giorni, fasce di fatturato, filtri e gestione stato dei sondaggi di ecommerce.andromediaweb.it; email automatica a toni@andromediaweb.it via Mailjet con esito tracciato e reinvio manuale (30/11/2026).
 - [x] Dominio **andromediaweb.it** attivo su Vercel (apex → 308 → `www`, HTTPS/HSTS ok). URL canonico di fallback nel codice portato a `https://www.andromediaweb.it`; `AW_SITE_ORIGIN` su Convex produzione/dev aggiornato al dominio reale (link di disiscrizione nelle email).
 - [x] Newsletter — invio reale via **Mailjet** (`studio@andromediaweb.it`, mittente Active): provider Mailjet v3.1 con Basic auth nelle Convex actions, Resend mantenuto come fallback, `AW_EMAIL_FROM` = `Andromedia Web <studio@andromediaweb.it>`. Nuova action diagnostica `newsletter:mailerCheck` (verifica credenziali e sender validati). Test reale inviato a `contact.core829@gmail.com`: Mailjet `sent`, accenti/em dash/simboli, pulsante e link di disiscrizione corretti.
