@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AdminDashboard } from "@/app/admin/admin-dashboard";
 import { DashboardView } from "./dashboard-view";
@@ -8,15 +8,18 @@ import { SeoView } from "./seo-view";
 import { SettingsView } from "./settings-view";
 import { SecurityView } from "./security-view";
 import { NewsletterView } from "./newsletter-view";
+import { LeadsView } from "./leads-view";
+import { leadsStats } from "@/app/admin/leads-actions";
 import { LogoMark } from "@/components/logo";
 import { Icon, type IconName } from "@/components/icons";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 
-type ViewKey = "dashboard" | "contenuti" | "newsletter" | "seo" | "impostazioni" | "sicurezza";
+type ViewKey = "dashboard" | "analisi" | "contenuti" | "newsletter" | "seo" | "impostazioni" | "sicurezza";
 
 const NAV: Array<{ key: ViewKey; label: string; icon: IconName }> = [
   { key: "dashboard", label: "Dashboard", icon: "gauge" },
+  { key: "analisi", label: "Analisi e-commerce", icon: "cart" },
   { key: "contenuti", label: "Contenuti", icon: "folder" },
   { key: "newsletter", label: "Newsletter", icon: "mail" },
   { key: "seo", label: "SEO & Metatags", icon: "search" },
@@ -33,6 +36,36 @@ export function AdminShell({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const [unread, setUnread] = useState(0);
+
+  /* Notifiche: analisi e-commerce non ancora lette (badge nel menu), aggiornate ogni minuto */
+  const refreshUnread = useCallback(() => {
+    leadsStats().then((r) => {
+      if (r.ok && r.data) setUnread(r.data.unread);
+    });
+  }, []);
+  useEffect(() => {
+    const t = window.setTimeout(refreshUnread, 0);
+    const i = window.setInterval(refreshUnread, 60_000);
+    return () => {
+      window.clearTimeout(t);
+      window.clearInterval(i);
+    };
+  }, [refreshUnread]);
+
+  /** Pallino con il numero di notifiche, accanto alla voce "Analisi e-commerce". */
+  const badge = (key: ViewKey, className?: string) =>
+    key === "analisi" && unread > 0 ? (
+      <span
+        aria-label={`${unread} nuove`}
+        className={cn(
+          "ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 font-mono text-[10px] text-background",
+          className
+        )}
+      >
+        {unread > 99 ? "99+" : unread}
+      </span>
+    ) : null;
 
   /* Come sull'app iOS: la sezione abbandonata è quella su cui si torna
      (l'ultima vista visitata viene ripristinata) */
@@ -93,6 +126,7 @@ export function AdminShell({ email }: { email: string }) {
             >
               <Icon name={n.icon} size={16} />
               {n.label}
+              {badge(n.key)}
             </button>
           ))}
         </nav>
@@ -138,6 +172,7 @@ export function AdminShell({ email }: { email: string }) {
               >
                 <Icon name={open ? "close" : "menu"} size={14} />
                 {NAV.find((n) => n.key === view)?.label}
+                {unread > 0 && <span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-label={`${unread} analisi nuove`} />}
               </button>
 
               {open && (
@@ -179,8 +214,9 @@ export function AdminShell({ email }: { email: string }) {
                       >
                         <Icon name={n.icon} size={16} />
                         <span>{n.label}</span>
+                        {badge(n.key, view === n.key ? "ml-auto mr-1" : undefined)}
                         {/* la vista corrente è segnata come nei menu di iOS */}
-                        {view === n.key && <Icon name="check" size={14} className="ml-auto" />}
+                        {view === n.key && <Icon name="check" size={14} className={n.key === "analisi" && unread > 0 ? "" : "ml-auto"} />}
                       </button>
                     ))}
 
@@ -214,6 +250,7 @@ export function AdminShell({ email }: { email: string }) {
 
         <div className="p-5 md:p-8">
           {view === "dashboard" && <DashboardView />}
+          {view === "analisi" && <LeadsView onChange={refreshUnread} />}
           {view === "contenuti" && <AdminDashboard email={email} embedded />}
           {view === "newsletter" && <NewsletterView email={email} />}
           {view === "seo" && <SeoView />}

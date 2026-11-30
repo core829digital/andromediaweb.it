@@ -45,6 +45,7 @@ export type IconName =
   | "search"
   | "folder"
   | "activity"
+  | "cart"
   | "facebook"
   | "x-social"
   | "instagram"
@@ -137,7 +138,8 @@ const P: Record<IconName, D> = {
   sliders: ["M4 7h9", "M17 7h3", "M15 4.8v4.4", "M4 17h3", "M11 17h9", "M9 14.8v4.4"],
   search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M20.5 20.5 16 16"],
   folder: ["M3 6.5h5.6l2 2.5H21v11H3v-13.5z", "M3 10.5h18"],
-  activity: ["M3 12h4.2l2.6-7 4.4 14 2.6-7H21"],  "x-social": ["M4 4l16 16M20 4 4 20"],  instagram: [
+  activity: ["M3 12h4.2l2.6-7 4.4 14 2.6-7H21"],
+  cart: ["M3 4h2.5l2.2 11h10.8L21 7.5H6.4", "M9.5 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"],  "x-social": ["M4 4l16 16M20 4 4 20"],  instagram: [
     "M4 4h16v16H4z",
     "M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z",
     "M17 7h.01",

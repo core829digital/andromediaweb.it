@@ -33,6 +33,29 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_created", ["createdAt"]),
 
+  /**
+   * Sondaggi "Analisi preliminare del tuo e-commerce" (ecommerce.andromediaweb.it).
+   * Arrivano dal server della landing con guardia; compaiono in /admin → Analisi e-commerce.
+   */
+  leads: defineTable({
+    site: v.string(),
+    revenue: v.string(),
+    difficulty: v.string(),
+    goal: v.string(),
+    phone: v.string(),
+    email: v.string(),
+    source: v.string(),
+    /** new = notifica non letta · read = vista nel backoffice · contacted = cliente ricontattato */
+    status: v.union(v.literal("new"), v.literal("read"), v.literal("contacted")),
+    /** Esito dell'email di notifica al team. */
+    emailStatus: v.union(v.literal("pending"), v.literal("sent"), v.literal("failed")),
+    emailError: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_created", ["createdAt"])
+    .index("by_status", ["status"]),
+
   messages: defineTable({
     name: v.string(),
     email: v.string(),

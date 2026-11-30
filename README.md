@@ -39,7 +39,26 @@ Accesso riservato alle credenziali configurate (default hardcoded in `src/lib/ad
 
 - **Blog**: creare, modificare, pubblicare/rimandare in bozza, eliminare post (con copertina upload via Convex Storage)
 - **Portfolio**: caricare lavori svolti (immagine, categoria, URL, descrizione, evidenza)
-- **Messaggi**: leggere i contatti arrivati dal modulo su `/contatti`
+- **Messaggi**: leggere i contatti arrivati dal modulo su `/contatti` (e dalla landing ecommerce.andromediaweb.it)
+- **Analisi e-commerce**: sondaggi "Analisi preliminare del tuo e-commerce" compilati su ecommerce.andromediaweb.it/analisi-preliminare
+
+### Analisi e-commerce (bridge con ecommerce.andromediaweb.it)
+
+```
+landing /api/analisi ─▶ convex leads:create (guardia AW_GUARD_DIGEST)
+                          ├─ tabella `leads` (status new → read → contacted, emailStatus pending/sent/failed)
+                          └─ scheduler → leads:notify → Mailjet (fallback Resend) → toni@andromediaweb.it
+/admin → Analisi e-commerce: badge notifiche non lette (aggiornato ogni 60s), KPI (da leggere, ultimi 7/30 giorni,
+         % contattate, esito email), grafico 30 giorni, distribuzione per fascia di fatturato, filtri per stato,
+         azioni: chiama, scrivi, segna letta/contattata, reinvia email, elimina (tutte registrate nell'audit).
+```
+
+- Funzioni: `convex/leads.ts` · server actions: `src/app/admin/leads-actions.ts` · vista: `src/components/admin/leads-view.tsx`.
+- Letture protette da guardia (dati personali): il browser non legge mai `leads` direttamente.
+- Variabili Convex: `MAILJET_API_KEY`, `MAILJET_API_SECRET`, `AW_EMAIL_FROM` (già usate dalla newsletter),
+  `AW_LEADS_NOTIFY_TO` facoltativa (destinatari separati da virgola, default `toni@andromediaweb.it`).
+- Le fasce `REVENUE_BANDS` devono coincidere con `analysis.revenueOptions` della landing.
+- **Dopo modifiche in `convex/` serve `npx convex deploy`** (la build di Vercel non pubblica le funzioni Convex).
 
 La sessione è un cookie httpOnly firmato HMAC (7 giorni).
 
