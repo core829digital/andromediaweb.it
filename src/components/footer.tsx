@@ -73,7 +73,7 @@ export function Footer({ info }: { info?: SiteGlobal }) {
         <div className="grid gap-8 md:grid-cols-4">
           {/* Brand */}
           <div className="space-y-3">
-            <LogoWordmark className="h-auto w-[190px] max-w-full object-contain sm:w-[210px] md:w-[230px]" />
+            <LogoWordmark className="h-auto w-[124px] max-w-full object-contain sm:w-[137px] md:w-[150px]" />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Design, tecnologia e marketing creano l'esperienza del brand,
               per promuovere la vostra attività nel mondo digitale.

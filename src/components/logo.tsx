@@ -137,7 +137,7 @@ export function LogoWordmark({ className }: { className?: string }) {
         alt="Andromedia Web"
         width={1863}
         height={151}
-        className={cn("h-auto w-[220px] select-none dark:hidden", className)}
+        className={cn("h-auto select-none dark:hidden", className)}
         draggable={false}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -147,7 +147,7 @@ export function LogoWordmark({ className }: { className?: string }) {
         aria-hidden="true"
         width={1863}
         height={151}
-        className={cn("hidden h-auto w-[220px] select-none dark:block", className)}
+        className={cn("hidden h-auto select-none dark:block", className)}
         draggable={false}
       />
     </>
