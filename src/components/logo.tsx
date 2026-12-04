@@ -126,3 +126,30 @@ export function LogoFull({
     </>
   );
 }
+
+/** Logotipo "ANDROMEDIA WEB" (solo testo) usato nel footer — swap automatico in dark mode. */
+export function LogoWordmark({ className }: { className?: string }) {
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/branding/andromedia-web-wordmark-black.png"
+        alt="Andromedia Web"
+        width={1863}
+        height={151}
+        className={cn("h-auto w-[220px] select-none dark:hidden", className)}
+        draggable={false}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/branding/andromedia-web-wordmark-white.png"
+        alt=""
+        aria-hidden="true"
+        width={1863}
+        height={151}
+        className={cn("hidden h-auto w-[220px] select-none dark:block", className)}
+        draggable={false}
+      />
+    </>
+  );
+}

@@ -11,6 +11,7 @@
 - [ ] **Password admin nel codice:** valutare la rimozione di `DEFAULT_ADMINS` e l'uso esclusivo di `AW_ADMIN_USERS` su Vercel.
 
 ## Completati
+- [x] **Footer — nuovo logotipo:** "ANDROMEDIA WEB" (`LogoWordmark`, asset `public/branding/andromedia-web-wordmark-{black,white}.png`) al posto di "The future is now", solo nel footer; stesso logo nel footer di ecommerce.andromediaweb.it. Login admin invariato (04/12/2026).
 - [x] **Upgrade di sicurezza Next.js:** 16.4.3 → 16.4.6 (con `eslint-config-next` 16.4.6); risolte le advisory GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2. Build verificata (30/11/2026). Restano 12 avvisi "moderate" solo in strumenti di sviluppo (CLI shadcn, typescript-eslint), non inclusi nel sito pubblicato.
 - [x] Backoffice — **Analisi e-commerce**: nuova vista con notifiche (badge non lette nel menu desktop e mobile), KPI, grafico 30 giorni, fasce di fatturato, filtri e gestione stato dei sondaggi di ecommerce.andromediaweb.it; email automatica a toni@andromediaweb.it via Mailjet con esito tracciato e reinvio manuale (30/11/2026).
 - [x] Dominio **andromediaweb.it** attivo su Vercel (apex → 308 → `www`, HTTPS/HSTS ok). URL canonico di fallback nel codice portato a `https://www.andromediaweb.it`; `AW_SITE_ORIGIN` su Convex produzione/dev aggiornato al dominio reale (link di disiscrizione nelle email).
