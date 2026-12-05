@@ -77,3 +77,11 @@ public/branding/    → asset del logo forniti dal cliente
 - info@andromediaweb.it — (+39) 351 672 8359
 - Corso Vittorio Emanuele, 37 — Foiano della Chiana 52045 (AR)
 - P. IVA 02449760517 — Andromeda di Toni Serban
+
+## Tracciamento (Google Analytics 4 + Search Console)
+
+- **Misurazione di prima parte** (`components/site/tracker.tsx` → `/api/events` → Convex) e **Google Analytics 4** (`components/site/google-analytics.tsx`) partono SOLO dopo il consenso "Misurazione" del banner cookie (`lib/consent.ts`).
+- Variabili: `NEXT_PUBLIC_GA_ID` (ID `G-…`; vuoto = GA disattivato) · `NEXT_PUBLIC_GSC_VERIFICATION` (meta tag di verifica Search Console, facoltativa).
+- GA4: segnali pubblicitari e personalizzazione annunci disattivati, Consent Mode (`ad_*` negati), nessuna richiesta a Google prima del consenso, `ga-disable-<ID>` alla revoca.
+- Conversioni (`lib/analytics.ts → trackEvent`): `generate_lead` (form contatti), `newsletter_signup` (footer), `cta_click` (attributo `data-track`). Marcare i primi due come "eventi chiave" in GA4.
+- Search Console non richiede codice di tracciamento: solo verifica di proprietà (DNS o meta tag) e invio della sitemap.

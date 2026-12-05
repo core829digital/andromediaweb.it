@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { canMeasure, CONSENT_EVENT } from "@/lib/consent";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * Tracker analytics leggero e rispettoso della privacy:
@@ -62,6 +63,9 @@ export function Tracker() {
         (section?.id ? section.id : null) ??
         undefined;
       send({ type: "click", path: window.location.pathname, label });
+      // le CTA marcate con data-track diventano anche conversioni/eventi in GA4
+      const cta = tracked?.getAttribute("data-track");
+      if (cta) trackEvent("cta_click", { label: cta, page: window.location.pathname });
     };
     document.addEventListener("click", onClick);
 

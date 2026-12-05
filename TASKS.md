@@ -1,6 +1,9 @@
 # Tasks — Andromedia Web 2.0
 
 ## Aperti
+- [ ] **Google Analytics 4 + Search Console — variabili su Vercel:** il codice è pronto (`src/components/site/google-analytics.tsx`, `src/lib/analytics.ts`). Impostare su Vercel `NEXT_PUBLIC_GA_ID` (ID misurazione GA4, formato `G-XXXXXXXXXX`) e, se si verifica con meta tag, `NEXT_PUBLIC_GSC_VERIFICATION` (solo il valore `content` del meta tag), poi Redeploy. Senza `NEXT_PUBLIC_GA_ID` Google Analytics resta disattivato. Eventi inviati a GA4 solo dopo consenso: `generate_lead` (form contatti), `newsletter_signup` (footer), `cta_click` (elementi con `data-track`). In GA4 marcare `generate_lead` e `newsletter_signup` come "eventi chiave" (conversioni) e impostare la conservazione dati a 14 mesi (come scritto nella Cookie Policy). Collegare Search Console a GA4 da Analytics → Amministrazione → Collegamenti prodotti → Search Console.
+- [ ] **Search Console — proprietà di dominio:** consigliata la verifica via DNS (record TXT `google-site-verification=…` sul DNS di hostingperte.it): copre www, ecommerce.andromediaweb.it e ogni futuro sottodominio. Poi inviare `https://www.andromediaweb.it/sitemap.xml`.
+- [ ] **Policy da far rileggere:** Cookie Policy, Privacy Policy e banner sono stati aggiornati per Google Analytics 4 (con consenso, segnali pubblicitari disattivati, conservazione 14 mesi, trasferimento extra-UE). Verificare il testo con il consulente privacy.
 - [ ] **Convex — deploy funzioni `leads`:** eseguire `npx convex deploy` per pubblicare `convex/leads.ts` e la tabella `leads` (sondaggio "Analisi preliminare" di ecommerce.andromediaweb.it). Senza deploy la landing risponde con errore all'invio.
 - [ ] **Email analisi a toni@andromediaweb.it:** dipende dall'autenticazione Mailjet del dominio (SPF/DKIM, vedi task sotto): con DMARC `p=quarantine` le notifiche possono finire in quarantena. Verificare dopo il primo invio reale; in caso di errore usare "Reinvia email" dal backoffice.
 - [ ] **Sicurezza — `messages:list` pubblica:** la query dei messaggi non ha guardia (dati personali leggibili da chi conosce l'URL Convex). Allinearla al pattern di `leads:list` / `newsletter:listSubscribers`.
@@ -11,6 +14,7 @@
 - [ ] **Password admin nel codice:** valutare la rimozione di `DEFAULT_ADMINS` e l'uso esclusivo di `AW_ADMIN_USERS` su Vercel.
 
 ## Completati
+- [x] **Footer:** logo "ANDROMEDIA WEB" +5% (130 / 144 / 158 px); banner Cloudflare Turnstile della newsletter orizzontale e in proporzione alla casella email (`Turnstile fit`: formato "flexible" ≥ 300px, "normal" scalato sotto; tema chiaro/scuro del sito); footer a 2 colonne sotto i 1280px (05/12/2026).
 - [x] **Footer — nuovo logotipo:** "ANDROMEDIA WEB" (`LogoWordmark`, asset `public/branding/andromedia-web-wordmark-{black,white}.png`) al posto di "The future is now", solo nel footer; stesso logo nel footer di ecommerce.andromediaweb.it. Login admin invariato (04/12/2026).
 - [x] **Upgrade di sicurezza Next.js:** 16.4.3 → 16.4.6 (con `eslint-config-next` 16.4.6); risolte le advisory GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2. Build verificata (30/11/2026). Restano 12 avvisi "moderate" solo in strumenti di sviluppo (CLI shadcn, typescript-eslint), non inclusi nel sito pubblicato.
 - [x] Backoffice — **Analisi e-commerce**: nuova vista con notifiche (badge non lette nel menu desktop e mobile), KPI, grafico 30 giorni, fasce di fatturato, filtri e gestione stato dei sondaggi di ecommerce.andromediaweb.it; email automatica a toni@andromediaweb.it via Mailjet con esito tracciato e reinvio manuale (30/11/2026).

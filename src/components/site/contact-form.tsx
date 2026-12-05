@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { site } from "@/lib/site-data";
 import { Turnstile } from "@/components/turnstile";
+import { trackEvent } from "@/lib/analytics";
 
 export function ContactForm() {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -24,6 +25,7 @@ export function ContactForm() {
       });
       const data = (await res.json()) as { ok: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "errore");
+      trackEvent("generate_lead", { form: "contatti" });
       setState("sent");
     } catch (err) {
       setError(err instanceof Error && err.message !== "errore" ? err.message : "");

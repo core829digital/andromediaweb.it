@@ -14,7 +14,7 @@ const sections = [
     h: "Introduzione",
     body: [
       "Questo documento descrive, in modo semplice e veritiero, le tecnologie che questo sito utilizza sul dispositivo dell'Utente (cookie, archiviazione locale e strumenti di misurazione, sinteticamente definiti \"Strumenti di Tracciamento\").",
-      "Andromedia Web ha fatto una scelta precisa: su questo sito NON sono presenti cookie di profilazione, né tracker pubblicitari o sociali di terze parti. Tutto ciò che raccogliamo è di prima parte e ridotto al minimo indispensabile.",
+      "Andromedia Web ha fatto una scelta precisa: su questo sito NON sono presenti cookie di profilazione, né tracker pubblicitari o sociali di terze parti. Le statistiche sono di prima parte, a cui si aggiunge — solo con il tuo consenso — Google Analytics 4 per misurare traffico e contatti, con i segnali pubblicitari disattivati.",
     ],
   },
   {
@@ -26,18 +26,20 @@ const sections = [
     ],
   },
   {
-    h: "Misurazione di prima parte (solo con il tuo consenso)",
+    h: "Misurazione: statistiche di prima parte e Google Analytics 4 (solo con il tuo consenso)",
     body: [
       "Con il tuo consenso raccogliamo statistiche anonime di prima parte: pagine visualizzate, click su sezioni e pulsanti, orario della visita e, se presente, la pagina di provenienza.",
       "Come: nessun cookie, nessun identificativo persistente, nessun fingerprinting. I dati viaggiano dal tuo browser al nostro server, che li firma e li salva nel nostro database. Non ricaviamo il tuo profilo, non incrociamo i dati con altri database, non li condividiamo con nessuno.",
       "Conservazione: 90 giorni, poi cancellazione automatica o manuale.",
-      "Base giuridica: consenso (art. 6.1.a GDPR), revocabile in ogni momento.",
+      "Google Analytics 4: con il tuo consenso usiamo anche Google Analytics 4, servizio di Google Ireland Limited, per capire da dove arrivano le visite e quanti contatti (form, iscrizioni alla newsletter, click sui pulsanti) generano. Lo script di Google viene caricato solo dopo il tuo consenso e imposta cookie di prima parte (_ga e _ga_*, fino a 2 anni). Abbiamo disattivato i segnali Google per la pubblicità e la personalizzazione degli annunci, e non colleghiamo questi dati ad altri servizi pubblicitari. Gli indirizzi IP non vengono registrati da Google Analytics 4.",
+      "Google Analytics 4 — conservazione: i dati di utilizzo restano nella proprietà Analytics per un massimo di 14 mesi. Possibile trasferimento verso Google LLC (Stati Uniti) con le garanzie previste dal GDPR (EU-US Data Privacy Framework e clausole contrattuali standard).",
+      "Base giuridica: consenso (art. 6.1.a GDPR), revocabile in ogni momento dalle Preferenze cookie.",
     ],
   },
   {
     h: "Strumenti di terze parti",
     body: [
-      "Per completezza, ecco cosa NON usiamo: Google Analytics, pixel Meta/Facebook o LinkedIn, widget social incorporati, mappe o traduzioni incorporate, cookie pubblicitari di terze parti.",
+      "Per completezza, ecco cosa NON usiamo: pixel Meta/Facebook o LinkedIn, widget social incorporati, mappe o traduzioni incorporate, cookie pubblicitari di terze parti. L'unico strumento di terze parti per le statistiche è Google Analytics 4, attivo solo con il tuo consenso (vedi sopra).",
       "L'unico servizio esterno è Cloudflare Turnstile, attivo solo sui form (contatti, iscrizione newsletter) e sull'accesso all'area riservata. È una verifica anti-bot: carica uno script da challenges.cloudflare.com, non installa cookie di profilazione e non traccia la tua navigazione. Non richiede consenso perché serve esclusivamente alla sicurezza del sito (interesse legittimo).",
       "I caratteri tipografici sono serviti direttamente dal nostro server (self-hosted): nessuna richiesta verso Google o altri fornitori durante la navigazione.",
       "Se in futuro attiveremo altri servizi di terze parti, aggiorneremo questa pagina e ti chiederemo nuovamente il consenso prima di qualsiasi attivazione.",
@@ -54,7 +56,7 @@ const sections = [
   {
     h: "Conseguenze del rifiuto",
     body: [
-      "Rifiutando la misurazione il sito funziona esattamente allo stesso modo: l'unica differenza è che le nostre statistiche interne non conteranno la tua visita. Nessun contenuto, funzionalità o prezzo cambia in base alla tua scelta.",
+      "Rifiutando la misurazione il sito funziona esattamente allo stesso modo: l'unica differenza è che né le nostre statistiche interne né Google Analytics conteranno la tua visita. Nessun contenuto, funzionalità o prezzo cambia in base alla tua scelta.",
     ],
   },
   {

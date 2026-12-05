@@ -3,6 +3,7 @@ import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Tracker } from "@/components/site/tracker";
 import { CookieBanner } from "@/components/site/cookie-banner";
+import { GoogleAnalytics } from "@/components/site/google-analytics";
 import { getGlobal } from "@/lib/site-settings";
 import { JsonLd, organizationGraph, websiteGraph } from "@/lib/seo";
 
@@ -15,6 +16,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <main className="relative flex-1">{children}</main>
       <Footer info={global} />
       <Tracker />
+      <GoogleAnalytics />
       <CookieBanner />
     </div>
   );

@@ -73,6 +73,10 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false, address: false, email: false },
+  // Google Search Console: codice del meta tag di verifica (NEXT_PUBLIC_GSC_VERIFICATION), se impostato.
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION.trim() } }
+    : {}),
   other: {
     "msapplication-TileImage": "/mstile-270.png",
     "msapplication-TileColor": "#09090b",

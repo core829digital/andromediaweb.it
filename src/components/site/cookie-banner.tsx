@@ -104,8 +104,8 @@ export function CookieBanner() {
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Su questo sito usiamo solo strumenti tecnici e —{" "}
               <strong className="font-medium text-foreground">solo con il tuo consenso</strong> —
-              statistiche di prima parte, anonime e senza cookie di profilazione. Nessun
-              tracker di terze parti.
+              statistiche anonime di prima parte e Google Analytics per misurare traffico e
+              contatti. Nessun cookie pubblicitario o di profilazione.
             </p>
             <p className="mt-2 text-xs text-muted-foreground/80">
               Maggiori informazioni:{" "}
@@ -165,7 +165,9 @@ export function CookieBanner() {
                   <p className="text-sm font-medium">Misurazione</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     Statistiche anonime di prima parte (pagine viste, click su sezioni e
-                    CTA). Senza cookie, senza identificativi, cancellate dopo 90 giorni.
+                    CTA; senza cookie, cancellate dopo 90 giorni) e Google Analytics 4
+                    (traffico e contatti ricevuti; imposta cookie di Google, senza segnali
+                    pubblicitari né personalizzazione degli annunci).
                   </p>
                 </div>
                 <Toggle checked={measurement} onChange={() => setMeasurement(!measurement)} label="Consenso misurazione" />

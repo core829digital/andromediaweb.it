@@ -25,7 +25,8 @@ const sections = [
       "Dati tecnici della richiesta elaborati da Cloudflare Turnstile, il servizio anti-bot che protegge il form contatti, l'iscrizione alla newsletter e l'accesso all'area riservata: serve a distinguere le persone dai bot e non usa i dati per profilarti.",
       "Dati degli amministratori: chi accede all'area riservata del sito lascia una traccia nel registro di sicurezza (email, azione, data e ora, indirizzo IP). Serve a proteggere il sito, non viene usato per altro.",
       "Preferenze locali (tema chiaro/scuro, scelte sul consenso): salvate solo nel tuo browser, non lasciano mai il tuo dispositivo.",
-      "NON trattiamo: dati sensibili, dati di minori intenzionalmente, dati raccolti da tracker pubblicitari o di profilazione di terze parti (non ne usiamo nessuno).",
+      "Dati di utilizzo raccolti con Google Analytics 4 (provenienza delle visite, pagine viste, dispositivo e browser in forma aggregata, invii dei form e click sui pulsanti): solo con il tuo consenso, tramite cookie di Google; l'indirizzo IP non viene registrato e i segnali per la pubblicità e la personalizzazione degli annunci sono disattivati. Dettagli nella Cookie Policy.",
+      "NON trattiamo: dati sensibili, dati di minori intenzionalmente, dati raccolti da tracker pubblicitari o di profilazione di terze parti (non ne usiamo nessuno: Google Analytics è usato solo per statistiche e solo con il tuo consenso).",
     ],
   },
   {
@@ -33,7 +34,7 @@ const sections = [
     body: [
       "Rispondere alle tue richieste e gestire eventuali incarichi (base giuridica: esecuzione di misure precontrattuali e del contratto, art. 6.1.b GDPR; per comunicazioni successive, eventuale consenso).",
       "Inviarti la newsletter a cui ti sei iscritto (base giuridica: consenso, art. 6.1.a GDPR, revocabile in ogni momento con il link di disiscrizione presente in fondo a ogni email).",
-      "Migliorare il sito con statistiche aggregate di prima parte (base giuridica: consenso, art. 6.1.a GDPR, revocabile dal link \"Preferenze cookie\" nel footer).",
+      "Migliorare il sito e misurare i contatti generati con statistiche di prima parte e Google Analytics 4 (base giuridica: consenso, art. 6.1.a GDPR, revocabile dal link \"Preferenze cookie\" nel footer).",
       "Sicurezza e prevenzione abusi, inclusa la verifica anti-bot dei form (rate limiting, Turnstile, registro di sicurezza: interesse legittimo, art. 6.1.f GDPR).",
       "Adempimenti di legge (fatturazione e contabilità quando nasce un incarico: obbligo legale, art. 6.1.c GDPR).",
     ],
@@ -42,14 +43,14 @@ const sections = [
     h: "Modalità del trattamento e sicurezza",
     body: [
       "Il trattamento avviene con strumenti informatici, per il tempo strettamente necessario alle finalità indicate. Adottiamo misure tecniche adeguate: comunicazioni cifrate (HTTPS), firme di autenticità sui dati di statistica, limitazione dei tentativi di accesso all'area riservata, sanitizzazione degli input, sessioni amministrative firmate e scadenza automatica.",
-      "L'invio delle newsletter avviene tramite un fornitore di posta transazionale professionale, che riceve solo l'indirizzo email e il contenuto della comunicazione per il tempo necessario alla consegna. La verifica anti-bot è affidata a Cloudflare Turnstile.",
+      "L'invio delle newsletter avviene tramite un fornitore di posta transazionale professionale, che riceve solo l'indirizzo email e il contenuto della comunicazione per il tempo necessario alla consegna. La verifica anti-bot è affidata a Cloudflare Turnstile. Solo con il tuo consenso, le statistiche di utilizzo sono elaborate da Google Ireland Limited (Google Analytics 4), come descritto nella Cookie Policy.",
       "Non vendiamo, non cediamo e non incrociamo i tuoi dati con terzi a fini di marketing.",
     ],
   },
   {
     h: "Dove sono i dati e per quanto tempo",
     body: [
-      "Il sito è pubblicato su piattaforme cloud di fornitori professionali (hosting applicativo e database), con accordi contrattuali che garantiscono il livello di protezione richiesto dal GDPR. I dati di contatto restano nel database fino a quando servono per gestire la richiesta (o fino alla tua richiesta di cancellazione); gli indirizzi email della newsletter restano fino alla disiscrizione; i dati di statistica sono cancellati dopo 90 giorni; i log di sicurezza dopo 90 giorni.",
+      "Il sito è pubblicato su piattaforme cloud di fornitori professionali (hosting applicativo e database), con accordi contrattuali che garantiscono il livello di protezione richiesto dal GDPR. I dati di contatto restano nel database fino a quando servono per gestire la richiesta (o fino alla tua richiesta di cancellazione); gli indirizzi email della newsletter restano fino alla disiscrizione; i dati di statistica di prima parte sono cancellati dopo 90 giorni e quelli di Google Analytics dopo un massimo di 14 mesi; i log di sicurezza dopo 90 giorni.",
       "Quando nasce un incarico, i dati necessari alla contabilità sono conservati per il periodo richiesto dalla legge fiscale (di norma 10 anni).",
     ],
   },

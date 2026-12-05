@@ -7,6 +7,7 @@ import { LogoWordmark } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { OpenConsentButton } from "@/components/site/cookie-banner";
 import { Turnstile } from "@/components/turnstile";
+import { trackEvent } from "@/lib/analytics";
 import { site } from "@/lib/site-data";
 import type { SiteGlobal } from "@/lib/site-settings";
 
@@ -39,6 +40,17 @@ export function Footer({ info }: { info?: SiteGlobal }) {
   const [year, setYear] = useState<number | null>(null);
   useEffect(() => setYear(new Date().getFullYear()), []);
 
+  /* Il widget Turnstile segue il tema del sito (classe .dark su <html>), non solo quello del sistema. */
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setDark(root.classList.contains("dark"));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
+
   async function subscribe(e: React.FormEvent) {
     e.preventDefault();
     if (!email.includes("@")) return;
@@ -52,6 +64,7 @@ export function Footer({ info }: { info?: SiteGlobal }) {
       });
       const data = (await res.json()) as { ok: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Errore di iscrizione.");
+      trackEvent("newsletter_signup", { form: "footer" });
       setSubscribed(true);
     } catch (err) {
       setSignupError(err instanceof Error ? err.message : "Errore di iscrizione.");
@@ -70,10 +83,10 @@ export function Footer({ info }: { info?: SiteGlobal }) {
   return (
     <footer className="relative mt-14 bg-background">
       <div className="mx-auto max-w-7xl px-5 py-10 md:px-8">
-        <div className="grid gap-8 md:grid-cols-4">
+        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
           {/* Brand */}
           <div className="space-y-3">
-            <LogoWordmark className="h-auto w-[124px] max-w-full object-contain sm:w-[137px] md:w-[150px]" />
+            <LogoWordmark className="h-auto w-[130px] max-w-full object-contain sm:w-[144px] md:w-[158px]" />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Design, tecnologia e marketing creano l'esperienza del brand,
               per promuovere la vostra attività nel mondo digitale.
@@ -178,11 +191,11 @@ export function Footer({ info }: { info?: SiteGlobal }) {
                   className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
                 />
                 <Turnstile
-                  size="compact"
+                  fit
+                  theme={dark ? "dark" : "light"}
                   language="it"
                   onToken={setTurnstileToken}
                   resetSignal={resetKey}
-                  className="origin-left scale-90"
                 />
                 <p className="text-[9px] leading-relaxed text-muted-foreground/70">
                   Iscrivendoti accetti la{" "}
