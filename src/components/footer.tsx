@@ -142,6 +142,10 @@ export function Footer({ info }: { info?: SiteGlobal }) {
                   {contactPhone}
                 </a>
               </li>
+              <li className="flex items-start gap-2.5">
+                <Icon name="pin" size={13} className="mt-0.5 shrink-0" />
+                <span>{site.legal.legalAddress}</span>
+              </li>
               <li className="flex items-center gap-2.5">
                 <Icon name="node" size={13} />
                 <span>P. IVA {site.legal.piva}</span>

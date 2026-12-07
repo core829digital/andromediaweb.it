@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface RevealProps {
   children: ReactNode;
@@ -12,6 +13,11 @@ interface RevealProps {
   className?: string;
   style?: CSSProperties;
   once?: boolean;
+  /**
+   * Contenuto in alto nella pagina (titolo, introduzione): entra con un'animazione CSS che parte subito,
+   * senza aspettare il JavaScript (migliora l'LCP). Per tutto il resto resta l'effetto allo scroll.
+   */
+  eager?: boolean;
 }
 
 /** Dissolve in vista allo scroll — usato su tutte le sezioni. */
@@ -22,9 +28,21 @@ export function Reveal({
   className,
   style,
   once = true,
+  eager = false,
 }: RevealProps) {
   const reduce = useReducedMotion();
   if (reduce) return <div className={className}>{children}</div>;
+
+  if (eager) {
+    return (
+      <div
+        className={cn(className, "aw-fade-up")}
+        style={{ ...style, "--aw-delay": `${delay}s`, "--aw-y": `${y}px` } as CSSProperties}
+      >
+        {children}
+      </div>
+    );
+  }
 
   return (
     <motion.div

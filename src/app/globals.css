@@ -251,3 +251,37 @@ html.lenis body {
 .animate-caret {
   animation: caret-blink 1.1s step-end infinite;
 }
+
+/* ---------- Entrata in CSS puro (contenuti sopra la piega) ----------
+   Parte subito, senza attendere il caricamento del JavaScript: il testo principale diventa visibile
+   molto prima (LCP) e l'effetto resta identico (stessa curva, stessa durata, stessi ritardi). */
+@keyframes aw-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--aw-y, 28px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aw-rise {
+  from {
+    transform: translateY(135%);
+  }
+  to {
+    transform: none;
+  }
+}
+.aw-fade-up {
+  animation: aw-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--aw-delay, 0s) both;
+}
+.aw-rise {
+  animation: aw-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--aw-delay, 0s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-fade-up,
+  .aw-rise {
+    animation: none;
+  }
+}

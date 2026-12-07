@@ -72,12 +72,15 @@ export function WorkCard({ item, index }: { item: ShowcaseItem; index: number })
   );
 }
 
-/** Carica i lavori da Convex (client) con fallback statico. */
-export function usePortfolioItems(): ShowcaseItem[] {
+/**
+ * Carica i lavori da Convex (client) con fallback statico.
+ * `enabled=false`: nessuna richiesta (i lavori arrivano già dal server, come nelle pagine pubbliche).
+ */
+export function usePortfolioItems(enabled = true): ShowcaseItem[] {
   const [items, setItems] = useState<ShowcaseItem[]>(portfolioSeed as unknown as ShowcaseItem[]);
   const done = useRef(false);
   useEffect(() => {
-    if (done.current) return;
+    if (!enabled || done.current) return;
     done.current = true;
     if (!convexUrl) return;
     (async () => {
@@ -92,7 +95,7 @@ export function usePortfolioItems(): ShowcaseItem[] {
         // fallback statico
       }
     })();
-  }, []);
+  }, [enabled]);
   return items;
 }
 

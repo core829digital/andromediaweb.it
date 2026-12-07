@@ -1,11 +1,32 @@
+/** Dominio di produzione: l'unico indirizzo che deve comparire in canonical, sitemap, Open Graph e dati strutturati. */
+export const PRODUCTION_URL = "https://www.andromediaweb.it";
+
+/**
+ * URL canonico del sito. Si può cambiare con NEXT_PUBLIC_SITE_URL (es. per un nuovo dominio),
+ * MA un valore vuoto, non valido o che punta a un indirizzo di anteprima `*.vercel.app` viene ignorato:
+ * se NEXT_PUBLIC_SITE_URL su Vercel resta sull'indirizzo tecnico, i motori di ricerca non devono mai
+ * vederlo come "sito ufficiale".
+ */
+function resolveSiteUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
+  if (!raw) return PRODUCTION_URL;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" || u.hostname.endsWith(".vercel.app") || u.hostname === "localhost") return PRODUCTION_URL;
+    return u.origin;
+  } catch {
+    return PRODUCTION_URL;
+  }
+}
+
 export const site = {
   name: "Andromedia Web",
   legalName: "Andromeda di Toni Serban",
-  /** URL canonico (dominio attivo, servito su www). Override con NEXT_PUBLIC_SITE_URL. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.andromediaweb.it",
+  /** URL canonico (dominio attivo, servito su www). Vedi resolveSiteUrl(). */
+  url: resolveSiteUrl(),
   claim: "The future is now",
   description:
-    "Agenzia di marketing e sviluppo web: Brand Identity, SEO, Social Media, Advertising, Intelligenza Artificiale e Sviluppo Siti Web ed E-Commerce.",
+    "Agenzia di marketing e sviluppo web a Foiano della Chiana (Arezzo): Brand Identity, SEO, Social Media, Advertising, Intelligenza Artificiale, Siti Web ed E-Commerce.",
   contact: {
     email: "info@andromediaweb.it",
     support: "support@andromediaweb.it",
@@ -20,6 +41,17 @@ export const site = {
     holder: "Andromeda di Toni Serban",
     legalAddress: "P.zza G. Ambrosoli, 9 — Foiano della Chiana, 52045 (AR)",
     lastUpdate: "05/12/2026",
+  },
+  /** Indirizzo strutturato (stesso della sede legale): alimenta i dati strutturati e la SEO locale. */
+  address: {
+    street: "Piazza G. Ambrosoli, 9",
+    locality: "Foiano della Chiana",
+    province: "AR",
+    region: "Toscana",
+    postalCode: "52045",
+    country: "IT",
+    /** Coordinate del centro di Foiano della Chiana (approssimate al paese). */
+    geo: { latitude: 43.25, longitude: 11.82 },
   },
   socials: [
     { name: "Facebook", href: "https://www.facebook.com/andromediaweb.it/", icon: "facebook" },

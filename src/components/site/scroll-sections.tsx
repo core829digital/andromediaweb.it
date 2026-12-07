@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Icon } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { services } from "@/lib/site-data";
-import { usePortfolioItems } from "@/components/site/showcase";
+import { usePortfolioItems, type ShowcaseItem } from "@/components/site/showcase";
 
 /* ------------------------------------------------------------------ */
 /* Servizi — sezione pinnata con scorrimento orizzontale               */
@@ -206,12 +207,16 @@ export function ScrollWorks({
   title,
   limit = 6,
   showLink = true,
+  items: serverItems,
 }: {
   title: string;
   limit?: number;
   showLink?: boolean;
+  /** Lavori già caricati dal server: compaiono nell'HTML (immagini, testi, link) per i motori di ricerca. */
+  items?: ShowcaseItem[];
 }) {
-  const items = usePortfolioItems().slice(0, limit);
+  const clientItems = usePortfolioItems(!serverItems);
+  const items = (serverItems ?? clientItems).slice(0, limit);
 
   return (
     <div className="relative">
@@ -247,11 +252,13 @@ export function ScrollWorks({
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-muted md:aspect-auto md:min-h-[52vh]">
                 {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  // next/image: ridimensionata e servita in AVIF/WebP, caricata solo quando serve
+                  <Image
                     src={item.imageUrl}
-                    alt={item.imageUrl?.includes("galaxy-template") ? "" : item.title}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    alt={item.imageUrl.includes("galaxy-template") ? "" : `${item.title} — ${item.category} realizzato da Andromedia Web`}
+                    fill
+                    sizes="(min-width: 1280px) 650px, (min-width: 768px) 55vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center bg-muted" aria-hidden="true">

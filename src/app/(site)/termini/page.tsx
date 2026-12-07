@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Container, Section } from "@/components/section";
 import { Reveal } from "@/components/reveal";
 import { site } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/site-settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata("/termini", {
   title: "Termini di servizio",
   description: "Termini di servizio del sito Andromedia Web — Andromeda di Toni Serban, P.IVA 02449760517.",
-};
+});
 
 const sections = [
   {
@@ -70,7 +71,7 @@ export default function TerminiPage() {
   return (
     <Section className="pt-40 pb-28">
       <Container className="max-w-3xl">
-        <Reveal>
+        <Reveal eager>
           <h1 className="font-heading text-[2.16rem] leading-none md:text-[3.24rem]">Termini di servizio</h1>
           <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
             Semplici, leggibili e in italiano: cosa puoi fare con questo sito, come nascono

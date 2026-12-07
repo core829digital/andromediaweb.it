@@ -2,15 +2,18 @@ import { Section, Container } from "@/components/section";
 import { Reveal } from "@/components/reveal";
 import { BlogEditorial } from "@/components/site/blog-editorial";
 import { getPublishedPosts } from "@/lib/server-posts";
-import { JsonLd, breadcrumbGraph, websiteGraph, organizationGraph } from "@/lib/seo";
+import { JsonLd, breadcrumbGraph } from "@/lib/seo";
 import { buildPageMetadata } from "@/lib/site-settings";
 import { site } from "@/lib/site-data";
 
 export async function generateMetadata() {
-  return buildPageMetadata("blog", {
-    title: "Blog",
-    description: "Approfondimenti, case study e segnali dallo spazio creativo di Andromedia Web.",
+  const meta = await buildPageMetadata("blog", {
+    title: "Blog di Marketing Digitale, SEO e Web",
+    description:
+      "Articoli, case study e approfondimenti su marketing digitale, SEO, social media, e-commerce e sviluppo web dal team di Andromedia Web.",
   });
+  // feed RSS dichiarato nell'<head>: lettori e motori scoprono i nuovi articoli
+  return { ...meta, alternates: { ...meta.alternates, types: { "application/rss+xml": "/blog/feed.xml" } } };
 }
 
 export default async function BlogPage() {
@@ -19,7 +22,7 @@ export default async function BlogPage() {
     <>
       <Section className="relative overflow-hidden pt-40 pb-14">
         <Container>
-          <Reveal>
+          <Reveal eager>
             <h1 className="font-heading text-[2.704rem] leading-[1.02] md:text-[4.32rem]">
               Il <span>journal</span>
             </h1>
@@ -49,8 +52,6 @@ export default async function BlogPage() {
                 { name: "Home", path: "/" },
                 { name: "Blog", path: "/blog" },
               ]),
-              websiteGraph(),
-              organizationGraph(),
             ]}
           />
           <BlogEditorial posts={posts} />

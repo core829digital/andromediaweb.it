@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { getPostBySlug } from "@/lib/server-posts";
-import { JsonLd, breadcrumbGraph, organizationGraph } from "@/lib/seo";
+import { JsonLd, breadcrumbGraph } from "@/lib/seo";
 import { site } from "@/lib/site-data";
 import { Section, Container } from "@/components/section";
 
@@ -79,10 +79,13 @@ export default async function BlogPostPage({
             ]),
             {
               "@context": "https://schema.org",
-              "@type": "Article",
-              headline: post.title,
-              description: post.excerpt,
-              image: post.coverUrl ? [post.coverUrl] : undefined,
+              "@type": "BlogPosting",
+              headline: post.title.slice(0, 110),
+              description: post.excerpt || post.content.slice(0, 155),
+              // senza copertina, l'immagine di marca (Google richiede sempre un'immagine)
+              image: [post.coverUrl || `${site.url}/opengraph-image.png`],
+              url: `${site.url}/blog/${post.slug}`,
+              wordCount: post.content.split(/\s+/).filter(Boolean).length,
               datePublished: new Date(displayTs).toISOString(),
               dateModified: new Date(post.updatedAt ?? post.createdAt).toISOString(),
               inLanguage: "it-IT",
@@ -94,7 +97,6 @@ export default async function BlogPostPage({
               },
               ...(post.tags?.length ? { keywords: post.tags.join(", ") } : {}),
             },
-            organizationGraph(),
           ]}
         />
 

@@ -1,21 +1,23 @@
 import { site, services } from "@/lib/site-data";
 import { buildPageMetadata, getHomeContent } from "@/lib/site-settings";
-import { JsonLd } from "@/lib/seo";
+import { JsonLd, webPageGraph } from "@/lib/seo";
 import { Hero } from "@/components/site/hero";
 import { ScrollServices, ScrollWorks } from "@/components/site/scroll-sections";
 import { SpaceCta } from "@/components/site/space-cta";
+import { getPortfolioItems } from "@/lib/server-posts";
 
 export async function generateMetadata() {
   return buildPageMetadata("home", {
-    title: "Andromedia Web — The future is now",
-    description: site.description,
+    title: "Andromedia Web | Agenzia di Marketing e Siti Web ad Arezzo",
+    absoluteTitle: true,
+    description: "Agenzia di marketing e sviluppo web a Foiano della Chiana (Arezzo): siti web, e-commerce, SEO, social media, advertising, brand identity e AI.",
     keywords:
-      "agenzia marketing, sviluppo siti web, e-commerce, seo, social media, brand identity, intelligenza artificiale, Foiano della Chiana, Arezzo",
+      "agenzia marketing Arezzo, agenzia web Arezzo, sviluppo siti web, e-commerce, SEO, social media, advertising, brand identity, intelligenza artificiale, Foiano della Chiana",
   });
 }
 
 export default async function HomePage() {
-  const content = await getHomeContent();
+  const [content, works] = await Promise.all([getHomeContent(), getPortfolioItems()]);
 
   return (
     <>
@@ -23,6 +25,11 @@ export default async function HomePage() {
 
       <JsonLd
         data={[
+          webPageGraph({
+            path: "/",
+            name: "Andromedia Web — Agenzia di marketing e siti web ad Arezzo",
+            description: site.description,
+          }),
           {
             "@context": "https://schema.org",
             "@type": "ItemList",
@@ -49,7 +56,7 @@ export default async function HomePage() {
 
       {/* Lavori — card impilate con scroll animation */}
       <section id="lavori" className="scroll-mt-24 pt-24 md:pt-32">
-        <ScrollWorks title={content.lavori.title} limit={6} />
+        <ScrollWorks title={content.lavori.title} limit={6} items={works} />
       </section>
 
       {/* CTA finale */}

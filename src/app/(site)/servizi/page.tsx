@@ -10,20 +10,22 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import Link from "next/link";
-import { buildPageMetadata } from "@/lib/site-settings";
-import { JsonLd, breadcrumbGraph } from "@/lib/seo";
-import { site } from "@/lib/site-data";
+import { buildPageMetadata, getFaq } from "@/lib/site-settings";
+import { JsonLd, breadcrumbGraph, faqGraph, servicesGraph, webPageGraph } from "@/lib/seo";
 import { ScrollServices } from "@/components/site/scroll-sections";
 
 export async function generateMetadata() {
   return buildPageMetadata("servizi", {
-    title: "Servizi",
+    title: "Servizi di Marketing Digitale e Siti Web",
     description:
-      "Brand Identity, Ottimizzazione SEO, Social Media Marketing, Sponsorizzazioni Advertising, Intelligenza Artificiale e Sviluppo Siti Web ed E-Commerce.",
+      "Brand identity, SEO, social media marketing, advertising, intelligenza artificiale, sviluppo siti web ed e-commerce: i servizi di Andromedia Web ad Arezzo.",
+    keywords:
+      "servizi marketing digitale, sviluppo siti web, e-commerce, SEO, social media marketing, advertising, brand identity, intelligenza artificiale, Arezzo",
   });
 }
 
-export default function ServiziPage() {
+export default async function ServiziPage() {
+  const faq = await getFaq();
   return (
     <>
       <JsonLd
@@ -32,23 +34,21 @@ export default function ServiziPage() {
             { name: "Home", path: "/" },
             { name: "Servizi", path: "/servizi" },
           ]),
-          ...services.map((s) => ({
-            "@context": "https://schema.org",
-            "@type": "Service",
-            name: s.title,
-            description: s.desc,
-            serviceType: s.title,
-            url: `${site.url}/servizi#${s.id}`,
-            areaServed: "IT",
-            provider: { "@id": `${site.url}/#organizzazione` },
-          })),
+          webPageGraph({
+            path: "/servizi",
+            name: "Servizi di marketing digitale e siti web — Andromedia Web",
+            description:
+              "Brand identity, SEO, social media marketing, advertising, intelligenza artificiale, sviluppo siti web ed e-commerce.",
+          }),
+          ...servicesGraph(),
+          faqGraph(faq),
         ]}
       />
 
       {/* Header */}
       <Section className="relative overflow-hidden pt-40 pb-16">
         <Container>
-          <Reveal>
+          <Reveal eager>
             <h1 className="max-w-3xl font-heading text-[2.704rem] leading-[1.02] md:text-[4.32rem]">
               Sei orbite,
               <br />
@@ -87,6 +87,27 @@ export default function ServiziPage() {
                   </AccordionTrigger>
                   <AccordionContent className="pb-6 pl-9 text-sm leading-relaxed text-muted-foreground">
                     {s.desc}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </Container>
+      </Section>
+
+      {/* Domande frequenti */}
+      <Section>
+        <Container className="max-w-4xl py-16 md:py-24">
+          <SectionHeading title="Domande frequenti" />
+          <div className="mt-10">
+            <Accordion type="single" collapsible className="w-full">
+              {faq.map((f, i) => (
+                <AccordionItem key={f.q} value={`faq-${i}`} className="border-border">
+                  <AccordionTrigger className="py-5 text-left hover:no-underline">
+                    <span className="font-heading text-[0.808rem] leading-[1.55] tracking-wide">{f.q}</span>
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-6 text-sm leading-relaxed text-muted-foreground">
+                    {f.a}
                   </AccordionContent>
                 </AccordionItem>
               ))}

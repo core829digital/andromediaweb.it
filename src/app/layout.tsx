@@ -27,15 +27,17 @@ export const metadata: Metadata = {
   },
   description: site.description,
   keywords: [
-    "agenzia marketing",
+    "agenzia marketing Arezzo",
+    "agenzia web Arezzo",
+    "sviluppo siti web",
+    "e-commerce",
     "brand identity",
-    "siti web",
-    "ecommerce",
     "SEO",
-    "social media",
+    "social media marketing",
+    "advertising",
     "intelligenza artificiale",
     "Foiano della Chiana",
-    "Arezzo",
+    "Toscana",
   ],
   category: "Agenzia di marketing digitale",
   creator: site.legalName,
@@ -74,12 +76,26 @@ export const metadata: Metadata = {
   },
   formatDetection: { telephone: false, address: false, email: false },
   // Google Search Console: codice del meta tag di verifica (NEXT_PUBLIC_GSC_VERIFICATION), se impostato.
-  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
-    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION.trim() } }
+  // Bing Webmaster Tools: codice del meta tag (NEXT_PUBLIC_BING_VERIFICATION), se impostato.
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION || process.env.NEXT_PUBLIC_BING_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION.trim() } : {}),
+          ...(process.env.NEXT_PUBLIC_BING_VERIFICATION
+            ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION.trim() } }
+            : {}),
+        },
+      }
     : {}),
+  authors: [{ name: site.legalName, url: site.url }],
   other: {
     "msapplication-TileImage": "/mstile-270.png",
     "msapplication-TileColor": "#09090b",
+    // SEO locale: Foiano della Chiana (Arezzo, Toscana)
+    "geo.region": "IT-52",
+    "geo.placename": site.address.locality,
+    "geo.position": `${site.address.geo.latitude};${site.address.geo.longitude}`,
+    ICBM: `${site.address.geo.latitude}, ${site.address.geo.longitude}`,
   },
 };
 

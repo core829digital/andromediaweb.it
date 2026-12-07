@@ -22,7 +22,9 @@ async function requireAdmin(): Promise<string> {
 function bustSiteCache(): void {
   updateTag("settings");
   updateTag("posts");
-  for (const p of ["/", "/servizi", "/portfolio", "/contatti", "/blog"]) {
+  updateTag("portfolio");
+  // sitemap e feed seguono i contenuti (post e lavori) senza aspettare un nuovo deploy
+  for (const p of ["/", "/servizi", "/portfolio", "/contatti", "/blog", "/sitemap.xml", "/blog/feed.xml"]) {
     revalidatePath(p);
   }
 }

@@ -85,3 +85,15 @@ public/branding/    → asset del logo forniti dal cliente
 - GA4: segnali pubblicitari e personalizzazione annunci disattivati, Consent Mode (`ad_*` negati), nessuna richiesta a Google prima del consenso, `ga-disable-<ID>` alla revoca.
 - Conversioni (`lib/analytics.ts → trackEvent`): `generate_lead` (form contatti), `newsletter_signup` (footer), `cta_click` (attributo `data-track`). Marcare i primi due come "eventi chiave" in GA4.
 - Search Console non richiede codice di tracciamento: solo verifica di proprietà (DNS o meta tag) e invio della sitemap.
+
+## SEO (architettura e regole)
+
+- **Indirizzo canonico unico**: `site.url` (`lib/site-data.ts → resolveSiteUrl`) vale sempre `https://www.andromediaweb.it`. `NEXT_PUBLIC_SITE_URL` si usa solo per cambiare dominio: un valore vuoto, non HTTPS o `*.vercel.app` viene ignorato (prima canonical, Open Graph, sitemap e robots finivano su `andromediaweb-it.vercel.app`). `next.config.ts` reindirizza (308) l'indirizzo tecnico `andromediaweb-it.vercel.app` al dominio ufficiale.
+- **Metadata**: `lib/site-settings.ts → pageMetadata / buildPageMetadata` danno a OGNI pagina title, description, canonical, Open Graph e Twitter (anche le pagine legali). Titoli ≤ 60 caratteri con parola chiave + zona (Arezzo), descrizioni ≤ 160. La home usa `absoluteTitle`; le altre pagine ricevono il suffisso " | Andromedia Web". Gli override del backoffice (SEO & Metatags, chiavi `seo:<pagina>`) restano attivi.
+- **Dati strutturati** (`lib/seo.tsx`): `ProfessionalService` (indirizzo, coordinate, area servita, catalogo servizi), `WebSite`, `WebPage`/`CollectionPage`/`ContactPage`, `BreadcrumbList`, `Service` x6, `FAQPage` (solo in /servizi, dove le domande sono visibili), `ItemList` dei lavori, `BlogPosting`. Ogni dato deve corrispondere a ciò che si vede nella pagina.
+- **Sitemap** (`app/sitemap.ts`): solo URL su www, `lastmod` vere (ricavate da lavori/articoli/pagine legali; omessa se non affidabile), immagini di portfolio e copertine articoli. **robots.txt**: tutto indicizzabile tranne `/admin`, `/api/`, `/newsletter/`; crawler AI ammessi. `/admin` risponde anche con `X-Robots-Tag: noindex`.
+- **Portfolio lato server**: `getPortfolioItems()` (`lib/server-posts.ts`, cache con tag `portfolio`, invalidata dal backoffice) porta lavori, testi e immagini nell'HTML; le immagini usano `next/image` (WebP/AVIF, ridimensionate; `images.remotePatterns` per Convex) con alt descrittivo. Peso home: 4,6 MB → 0,9 MB.
+- **LCP**: contenuti in alto con entrata in CSS puro (`.aw-fade-up`, `.aw-rise`, `<Reveal eager>`): visibili senza attendere il JavaScript.
+- **Ricerca locale e AI**: indirizzo in footer e contatti, `geo.*` nel layout, `/llms.txt` (riassunto per assistenti AI, generato dai dati del sito), feed `/blog/feed.xml` dichiarato in `<head>`.
+- Controlli utili dopo ogni modifica: titoli/canonical/JSON-LD con uno script sull'HTML, Lighthouse (mobile) su home, servizi, portfolio, blog, contatti.
+

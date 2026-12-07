@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Container, Section } from "@/components/section";
 import { Reveal } from "@/components/reveal";
 import { site } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/site-settings";
 import { OpenConsentButton } from "@/components/site/cookie-banner";
 
-export const metadata: Metadata = {
-  title: "Cookie",
+export const metadata: Metadata = pageMetadata("/cookie", {
+  title: "Cookie Policy",
   description: "Cookie Policy di Andromedia Web — quali strumenti usiamo davvero e come gestire le preferenze.",
-};
+});
 
 const sections = [
   {
@@ -79,7 +80,7 @@ export default function CookiePage() {
   return (
     <Section className="pt-40 pb-28">
       <Container className="max-w-3xl">
-        <Reveal>
+        <Reveal eager>
           <h1 className="font-heading text-[2.16rem] leading-none md:text-[3.24rem]">Cookie</h1>
         </Reveal>
         <div className="mt-14 space-y-12">

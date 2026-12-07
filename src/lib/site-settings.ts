@@ -146,7 +146,7 @@ export async function getHomeContent(): Promise<HomeContent> {
       subtitle: str(
         heroRaw,
         "subtitle",
-        "Costruiamo siti web, e-commerce e strategie che trasformano la tua presenza online in un vantaggio competitivo."
+        "Agenzia di marketing e sviluppo web ad Arezzo: costruiamo siti web, e-commerce e strategie che trasformano la tua presenza online in un vantaggio competitivo."
       ),
       ctaPrimary: cta(heroRaw, "ctaPrimary", { label: "Inizia il tuo progetto", href: "/contatti" }),
       ctaSecondary: cta(heroRaw, "ctaSecondary", { label: "Guarda i lavori", href: "/portfolio" }),
@@ -181,46 +181,71 @@ function titleCase(route: string): string {
   return route.charAt(0).toUpperCase() + route.slice(1);
 }
 
-/** Metadata di pagina: override admin (seo:<route>) con fallback statico. */
-export async function buildPageMetadata(
-  route: string,
-  fallback: { title: string; description: string; keywords?: string }
-): Promise<Metadata> {
-  const [override, defaults] = await Promise.all([getSetting(`seo:${route}`), getSetting("seo:default")]);
-  const raw = override ?? {};
-  const dRaw = defaults ?? {};
+export interface PageMetaInput {
+  title: string;
+  description: string;
+  keywords?: string;
+  /** true = il titolo è completo (home): non viene aggiunto il suffisso " | Andromedia Web". */
+  absoluteTitle?: boolean;
+  noindex?: boolean;
+  siteName?: string;
+}
 
-  const title = str(raw, "title", fallback.title);
-  const description = str(raw, "description", fallback.description);
-  const keywords = str(raw, "keywords", fallback.keywords ?? "");
-  const noindex = raw.noindex === true || dRaw.noindex === true;
+const OG_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, type: "image/png" } as const;
 
-  const siteName = typeof dRaw.siteName === "string" && dRaw.siteName ? dRaw.siteName : site.name;
-  const canonicalPath = route === "home" ? "/" : `/${route}`;
+/**
+ * Metadata completi di una pagina: title, description, canonical (relativo → metadataBase = dominio ufficiale),
+ * Open Graph e Twitter. Usata da TUTTE le pagine pubbliche (anche quelle legali), così nessuna resta
+ * senza canonical o con i dati di condivisione della home.
+ */
+export function pageMetadata(path: string, input: PageMetaInput): Metadata {
+  const siteName = input.siteName || site.name;
+  const canonicalPath = path === "" ? "/" : path;
+  // titolo mostrato in condivisione: con il marchio, come nei risultati di ricerca
+  const shareTitle = input.absoluteTitle ? input.title : `${input.title} | ${siteName}`;
+  const keywords = (input.keywords ?? "").split(",").map((k) => k.trim()).filter(Boolean);
 
   return {
-    title: title,
-    description,
-    ...(keywords ? { keywords: keywords.split(",").map((k) => k.trim()).filter(Boolean) } : {}),
-    ...(noindex ? { robots: { index: false, follow: false } } : {}),
+    title: input.absoluteTitle ? { absolute: input.title } : input.title,
+    description: input.description,
+    ...(keywords.length ? { keywords } : {}),
+    ...(input.noindex ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical: canonicalPath },
     openGraph: {
-      title: title,
-      description,
+      title: shareTitle,
+      description: input.description,
       siteName,
       type: "website",
       locale: "it_IT",
       url: canonicalPath,
-      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, type: "image/png", alt: siteName }],
+      images: [{ ...OG_IMAGE, alt: `${siteName} — ${site.claim}` }],
     },
     twitter: {
       card: "summary_large_image",
-      title: title,
-      description,
-      images: ["/opengraph-image.png"],
+      title: shareTitle,
+      description: input.description,
+      images: [OG_IMAGE.url],
       site: "@andromediaweb_",
     },
   };
+}
+
+/** Metadata di pagina: override del backoffice (seo:<route>) con fallback statico. */
+export async function buildPageMetadata(route: string, fallback: PageMetaInput): Promise<Metadata> {
+  const [override, defaults] = await Promise.all([getSetting(`seo:${route}`), getSetting("seo:default")]);
+  const raw = override ?? {};
+  const dRaw = defaults ?? {};
+
+  const customTitle = typeof raw.title === "string" && raw.title.trim() !== "";
+  return pageMetadata(route === "home" ? "/" : `/${route}`, {
+    title: str(raw, "title", fallback.title),
+    description: str(raw, "description", fallback.description),
+    keywords: str(raw, "keywords", fallback.keywords ?? ""),
+    // un titolo scritto dal backoffice segue la regola di tutte le pagine: il suffisso " | Andromedia Web" viene aggiunto
+    absoluteTitle: customTitle ? false : fallback.absoluteTitle,
+    noindex: raw.noindex === true || dRaw.noindex === true,
+    siteName: typeof dRaw.siteName === "string" && dRaw.siteName ? dRaw.siteName : site.name,
+  });
 }
 
 /** Route della pagina corrente per il pannello SEO. */

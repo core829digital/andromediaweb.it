@@ -1,7 +1,5 @@
-"use client";
-
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/icons";
 import { CallButton } from "@/components/call-button";
 import type { HeroContent } from "@/lib/site-settings";
@@ -17,7 +15,6 @@ const HERO_DEFAULT: HeroContent = {
 };
 
 export function Hero({ content }: { content?: HeroContent }) {
-  const reduce = useReducedMotion();
   const c = content ?? HERO_DEFAULT;
 
   return (
@@ -31,32 +28,20 @@ export function Hero({ content }: { content?: HeroContent }) {
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-20 pt-36 md:px-8">
         <h1 className="font-heading text-[10.08vw] leading-[0.95] tracking-tight sm:text-[3.24rem] md:text-[4.32rem] lg:text-[6.48rem]">
           <span className="block overflow-hidden pb-[0.18em] -mb-[0.18em]">
-            <motion.span
-              className="block"
-              initial={reduce ? false : { y: "135%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <span className="aw-rise block" style={{ "--aw-delay": "0.35s" } as CSSProperties}>
               {c.titleA}
-            </motion.span>
+            </span>
           </span>
           <span className="block overflow-hidden pb-[0.18em] -mb-[0.18em]">
-            <motion.span
-              className="block"
-              initial={reduce ? false : { y: "135%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.9, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <span className="aw-rise block" style={{ "--aw-delay": "0.5s" } as CSSProperties}>
               {c.titleB}
-            </motion.span>
+            </span>
           </span>
         </h1>
 
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.85, duration: 0.7 }}
-          className="mt-10 flex flex-col gap-10 md:flex-row md:items-end md:justify-between"
+        <div
+          className="aw-fade-up mt-10 flex flex-col gap-10 md:flex-row md:items-end md:justify-between"
+          style={{ "--aw-delay": "0.85s", "--aw-y": "18px" } as CSSProperties}
         >
           <div className="max-w-md">
             <p className="text-base leading-relaxed text-muted-foreground">
@@ -78,7 +63,7 @@ export function Hero({ content }: { content?: HeroContent }) {
               />
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
