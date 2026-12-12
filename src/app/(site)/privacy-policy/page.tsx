@@ -44,7 +44,7 @@ const sections = [
     h: "Modalità del trattamento e sicurezza",
     body: [
       "Il trattamento avviene con strumenti informatici, per il tempo strettamente necessario alle finalità indicate. Adottiamo misure tecniche adeguate: comunicazioni cifrate (HTTPS), firme di autenticità sui dati di statistica, limitazione dei tentativi di accesso all'area riservata, sanitizzazione degli input, sessioni amministrative firmate e scadenza automatica.",
-      "L'invio delle newsletter avviene tramite un fornitore di posta transazionale professionale, che riceve solo l'indirizzo email e il contenuto della comunicazione per il tempo necessario alla consegna. La verifica anti-bot è affidata a Cloudflare Turnstile. Solo con il tuo consenso, le statistiche di utilizzo sono elaborate da Google Ireland Limited (Google Analytics 4), come descritto nella Cookie Policy.",
+      "L'invio delle newsletter avviene tramite un fornitore di posta transazionale professionale, che riceve solo l'indirizzo email e il contenuto della comunicazione per il tempo necessario alla consegna. La verifica anti-bot è affidata a Cloudflare Turnstile. Solo con il tuo consenso, le statistiche di utilizzo sono elaborate da Google Ireland Limited (Google Analytics 4), come descritto nella Cookie Policy. Se scegli volontariamente una lingua diversa dall'italiano, il testo pubblico della pagina (mai i dati inseriti nei moduli) viene inviato a Google Translate per la traduzione automatica; senza questa scelta non avviene alcun invio.",
       "Non vendiamo, non cediamo e non incrociamo i tuoi dati con terzi a fini di marketing.",
     ],
   },

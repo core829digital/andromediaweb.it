@@ -44,7 +44,6 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      site: "@andromediaweb_",
       // senza copertina l'immagine di condivisione resta la banner di brand
       images: [post.coverUrl || "/opengraph-image.png"],
     },

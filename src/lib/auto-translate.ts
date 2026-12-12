@@ -15,6 +15,9 @@ export const SITE_LANGUAGES = [
   { code: "es", label: "Español" },
   { code: "fr", label: "Français" },
   { code: "sv", label: "Svenska" },
+  { code: "ro", label: "Română" },
+  { code: "nl", label: "Nederlands" },
+  { code: "ru", label: "Русский" },
 ] as const;
 
 export type SiteLang = (typeof SITE_LANGUAGES)[number]["code"];
@@ -90,27 +93,28 @@ function chunkTexts(texts: string[]): string[][] {
 
 function parseTranslation(output: string, count: number): Map<number, string> {
   const pieces = new Map<number, string>();
-  let lastIndex = -1;
+  const order: number[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
 
   MARKER_RE.lastIndex = 0;
   while ((match = MARKER_RE.exec(output))) {
-    if (lastIndex >= 0) {
-      pieces.set(lastIndex, output.slice(cursor, match.index).trim());
+    if (order.length) {
+      pieces.set(order[order.length - 1], output.slice(cursor, match.index).trim());
     }
-    lastIndex = Number(match[1]);
+    order.push(Number(match[1]));
     cursor = MARKER_RE.lastIndex;
   }
-  if (lastIndex >= 0) pieces.set(lastIndex, output.slice(cursor).trim());
+  if (order.length) pieces.set(order[order.length - 1], output.slice(cursor).trim());
 
-  // Se qualche marcatore è andato perso, meglio lasciare l'originale.
-  if (pieces.size !== count) return new Map();
+  // I marcatori devono comparire esattamente 0..n-1 e in ordine: se Google ne ha perso, duplicato
+  // o spostato qualcuno, i testi verrebbero assegnati ai nodi sbagliati. In quel caso si scarta tutto
+  // (il chiamante divide il gruppo e riprova).
+  if (order.length !== count || order.some((n, i) => n !== i)) return new Map();
   return pieces;
 }
 
-async function translateChunk(texts: string[], lang: SiteLang): Promise<Map<number, string>> {
-  const q = texts.map((text, i) => `[[${i}]] ${text}`).join(" ");
+async function fetchTranslation(q: string, lang: SiteLang): Promise<string | null> {
   const url =
     "https://translate.googleapis.com/translate_a/single?client=gtx&sl=it" +
     `&tl=${lang}&dt=t&q=${encodeURIComponent(q)}`;
@@ -122,15 +126,38 @@ async function translateChunk(texts: string[], lang: SiteLang): Promise<Map<numb
       const data = (await res.json()) as unknown;
       const segments = (data as [string, ...unknown[]][][])[0];
       if (!Array.isArray(segments)) throw new Error("Risposta non valida");
-      const output = segments.map((segment) => String(segment[0] ?? "")).join("");
-      const parsed = parseTranslation(output, texts.length);
-      if (parsed.size) return parsed;
-      throw new Error("Marcatori non riconosciuti");
+      return segments.map((segment) => String(segment[0] ?? "")).join("");
     } catch {
       if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 600));
     }
   }
-  return new Map();
+  return null;
+}
+
+/**
+ * Traduce un gruppo di stringhe con marcatori `[[n]]`. Google a volte altera i marcatori quando
+ * il gruppo contiene voci molto brevi (nomi, numeri, domini): in quel caso il gruppo viene diviso
+ * a metà e riprovato, fino alla singola stringa (senza marcatore), così nessuna voce si perde.
+ */
+async function translateChunk(texts: string[], lang: SiteLang): Promise<Map<number, string>> {
+  if (texts.length === 1) {
+    const output = await fetchTranslation(texts[0], lang);
+    return output?.trim() ? new Map([[0, output.trim()]]) : new Map();
+  }
+
+  const output = await fetchTranslation(texts.map((text, i) => `[[${i}]] ${text}`).join(" "), lang);
+  if (output === null) return new Map();
+
+  const parsed = parseTranslation(output, texts.length);
+  if (parsed.size) return parsed;
+
+  const mid = Math.ceil(texts.length / 2);
+  const result = new Map<number, string>();
+  const first = await translateChunk(texts.slice(0, mid), lang);
+  for (const [i, v] of first) result.set(i, v);
+  const second = await translateChunk(texts.slice(mid), lang);
+  for (const [i, v] of second) result.set(i + mid, v);
+  return result;
 }
 
 /** Traduce una lista di stringhe, usando la cache quando possibile. */
@@ -216,14 +243,14 @@ function collectAttrs(root: ParentNode): AttrEntry[] {
 }
 
 /** Traduce l'intero sottoalbero DOM passato (una passata). */
-export async function translateSubtree(root: ParentNode, lang: SiteLang): Promise<void> {
+export async function translateSubtree(root: ParentNode, lang: SiteLang): Promise<number> {
   const textEntries = collectTexts(root);
   const attrEntries = collectAttrs(root);
   const all = [...textEntries.map((e) => e.body), ...attrEntries.map((e) => e.body)];
-  if (!all.length) return;
+  if (!all.length) return 0;
 
   const translations = await translateTexts(all, lang);
-  if (!translations.size) return;
+  if (!translations.size) return all.length;
 
   for (const entry of textEntries) {
     const value = translations.get(entry.body);
@@ -240,6 +267,8 @@ export async function translateSubtree(root: ParentNode, lang: SiteLang): Promis
     done.set(entry.attr, value);
     translatedAttrs.set(entry.element, done);
   }
+
+  return all.filter((text) => HAS_LETTERS.test(text) && !translations.has(text)).length;
 }
 
 /**
@@ -252,10 +281,39 @@ export function startAutoTranslate(lang: SiteLang): () => void {
   let active = true;
   let timer: number | null = null;
 
+  // Una sola passata alla volta: ogni mutazione del DOM (animazioni, idratazione) rilancerebbe
+  // altrimenti la stessa richiesta mentre la precedente è ancora in corso, saturando l'endpoint.
+  let running = false;
+  let dirty = false;
+  let retries = 0;
+
   const run = () => {
     if (!active) return;
-    void translateSubtree(document.body, lang);
+    if (running) {
+      dirty = true;
+      return;
+    }
+    running = true;
+    void translateSubtree(document.body, lang)
+      .then((missing) => {
+        // richieste fallite (rete, limiti dell'endpoint): fino a 3 nuovi tentativi, a distanza crescente
+        if (missing > 0 && retries < 3 && active) {
+          retries += 1;
+          window.setTimeout(schedule, 1500 * retries);
+        } else if (missing === 0) {
+          retries = 0;
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        running = false;
+        if (dirty && active) {
+          dirty = false;
+          schedule();
+        }
+      });
   };
+
 
   const schedule = () => {
     if (timer !== null) window.clearTimeout(timer);
@@ -264,7 +322,7 @@ export function startAutoTranslate(lang: SiteLang): () => void {
 
   const observer = new MutationObserver(schedule);
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-  void translateSubtree(document.body, lang);
+  run();
 
   return () => {
     active = false;

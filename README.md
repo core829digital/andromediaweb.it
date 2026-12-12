@@ -97,3 +97,10 @@ public/branding/    → asset del logo forniti dal cliente
 - **Ricerca locale e AI**: indirizzo in footer e contatti, `geo.*` nel layout, `/llms.txt` (riassunto per assistenti AI, generato dai dati del sito), feed `/blog/feed.xml` dichiarato in `<head>`.
 - Controlli utili dopo ogni modifica: titoli/canonical/JSON-LD con uno script sull'HTML, Lighthouse (mobile) su home, servizi, portfolio, blog, contatti.
 
+
+## Hero, social e lingue (12/12/2026)
+
+- **Hero** (`components/site/hero.tsx`): centrata in stile SaaS come la landing ecommerce — etichetta a pillola "Marketing Partner", titolo "Digital Strategy / Business Growth" (seconda riga in grigio), descrizione e due CTA al centro. Testi modificabili da backoffice (Impostazioni → Home); i default sono in `lib/site-settings.ts → getHomeContent()`. Animazioni solo CSS (LCP invariato).
+- **Lavori in home**: oltre al link nell'intestazione, bottone "Vedi tutti i lavori" a pillola sotto le card (`ScrollWorks`, solo con `showLink`).
+- **Social**: X/Twitter rimosso (dati, icone, `twitter:site`). Icone Facebook/Instagram/LinkedIn = glifi ufficiali pieni (Bootstrap Icons, MIT) in `components/icons.tsx → BRANDS`.
+- **Lingue** (`lib/auto-translate.ts`, `SITE_LANGUAGES`): it, en, es, fr, sv + **ro, nl, ru**. Il motore (stesso file della landing ecommerce) valida i marcatori `[[n]]` di Google, divide i gruppi alterati e riprova se la rete fallisce. Chi sceglie una lingua ≠ italiano invia il testo pubblico della pagina a Google Translate (dichiarato in Cookie e Privacy Policy).

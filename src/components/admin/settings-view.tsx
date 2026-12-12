@@ -288,16 +288,16 @@ export function SettingsView() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
                     <label className={label}>Micro-label (sopra il titolo)</label>
-                    <input value={home.hero.microLabel} maxLength={80} placeholder="Consulenza Creativa" onChange={(e) => setHome({ ...home, hero: { ...home.hero, microLabel: e.target.value } })} className={inputCls} />
+                    <input value={home.hero.microLabel} maxLength={80} placeholder="Marketing Partner" onChange={(e) => setHome({ ...home, hero: { ...home.hero, microLabel: e.target.value } })} className={inputCls} />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className={label}>Titolo riga 1</label>
-                      <input value={home.hero.titleA} maxLength={40} placeholder="Eleva il tuo" onChange={(e) => setHome({ ...home, hero: { ...home.hero, titleA: e.target.value } })} className={inputCls} />
+                      <input value={home.hero.titleA} maxLength={40} placeholder="Digital Strategy" onChange={(e) => setHome({ ...home, hero: { ...home.hero, titleA: e.target.value } })} className={inputCls} />
                     </div>
                     <div>
                       <label className={label}>Titolo riga 2 (outline)</label>
-                      <input value={home.hero.titleB} maxLength={40} placeholder="Brand" onChange={(e) => setHome({ ...home, hero: { ...home.hero, titleB: e.target.value } })} className={inputCls} />
+                      <input value={home.hero.titleB} maxLength={40} placeholder="Business Growth" onChange={(e) => setHome({ ...home, hero: { ...home.hero, titleB: e.target.value } })} className={inputCls} />
                     </div>
                   </div>
                   <div className="md:col-span-2">

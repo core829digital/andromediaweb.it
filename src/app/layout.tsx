@@ -67,7 +67,6 @@ export const metadata: Metadata = {
     title: `${site.name} — The Future is Now`,
     description: site.description,
     images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: site.name }],
-    site: "@andromediaweb_",
   },
   appleWebApp: {
     capable: true,

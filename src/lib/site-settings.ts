@@ -140,13 +140,13 @@ export async function getHomeContent(): Promise<HomeContent> {
   const spaceCtaRaw = (s?.spaceCta ?? {}) as Record<string, unknown>;
   return {
     hero: {
-      microLabel: str(heroRaw, "microLabel", "Consulenza Creativa"),
-      titleA: str(heroRaw, "titleA", "Eleva il tuo"),
-      titleB: str(heroRaw, "titleB", "futuro digitale"),
+      microLabel: str(heroRaw, "microLabel", "Marketing Partner"),
+      titleA: str(heroRaw, "titleA", "Digital Strategy"),
+      titleB: str(heroRaw, "titleB", "Business Growth"),
       subtitle: str(
         heroRaw,
         "subtitle",
-        "Agenzia di marketing e sviluppo web ad Arezzo: costruiamo siti web, e-commerce e strategie che trasformano la tua presenza online in un vantaggio competitivo."
+        "Marketing digitale, sviluppo web e strategie di crescita per aziende che vogliono distinguersi, rafforzare la propria presenza online e generare nuove opportunità di business."
       ),
       ctaPrimary: cta(heroRaw, "ctaPrimary", { label: "Inizia il tuo progetto", href: "/contatti" }),
       ctaSecondary: cta(heroRaw, "ctaSecondary", { label: "Guarda i lavori", href: "/portfolio" }),
@@ -225,7 +225,6 @@ export function pageMetadata(path: string, input: PageMetaInput): Metadata {
       title: shareTitle,
       description: input.description,
       images: [OG_IMAGE.url],
-      site: "@andromediaweb_",
     },
   };
 }

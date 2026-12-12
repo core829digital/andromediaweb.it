@@ -40,8 +40,9 @@ const sections = [
   {
     h: "Strumenti di terze parti",
     body: [
-      "Per completezza, ecco cosa NON usiamo: pixel Meta/Facebook o LinkedIn, widget social incorporati, mappe o traduzioni incorporate, cookie pubblicitari di terze parti. L'unico strumento di terze parti per le statistiche è Google Analytics 4, attivo solo con il tuo consenso (vedi sopra).",
+      "Per completezza, ecco cosa NON usiamo: pixel Meta/Facebook o LinkedIn, widget social incorporati, mappe incorporate, cookie pubblicitari di terze parti. L'unico strumento di terze parti per le statistiche è Google Analytics 4, attivo solo con il tuo consenso (vedi sopra).",
       "L'unico servizio esterno è Cloudflare Turnstile, attivo solo sui form (contatti, iscrizione newsletter) e sull'accesso all'area riservata. È una verifica anti-bot: carica uno script da challenges.cloudflare.com, non installa cookie di profilazione e non traccia la tua navigazione. Non richiede consenso perché serve esclusivamente alla sicurezza del sito (interesse legittimo).",
+      "Traduzione automatica (facoltativa): solo se scegli una lingua diversa dall'italiano dal selettore nel footer, il testo visibile della pagina viene inviato a Google Translate (Google) per essere tradotto nel tuo browser. Non viene inviato nulla di ciò che scrivi nei moduli e la funzione non installa cookie: la lingua scelta è salvata solo nel tuo browser (localStorage) e le traduzioni restano in memoria per la sessione. Lo stesso vale per la pagina ecommerce.andromediaweb.it. Scegliendo l'italiano non viene effettuata alcuna richiesta verso Google.",
       "I caratteri tipografici sono serviti direttamente dal nostro server (self-hosted): nessuna richiesta verso Google o altri fornitori durante la navigazione.",
       "Se in futuro attiveremo altri servizi di terze parti, aggiorneremo questa pagina e ti chiederemo nuovamente il consenso prima di qualsiasi attivazione.",
     ],

@@ -297,6 +297,18 @@ export function ScrollWorks({
           </div>
         ))}
       </div>
+
+      {showLink && (
+        <div className="mx-auto mt-6 flex w-full max-w-7xl justify-center px-5 md:px-8">
+          <Link
+            href="/portfolio"
+            className="group flex h-12 items-center justify-center gap-3 whitespace-nowrap rounded-full border border-border px-7 font-sans text-xs tracking-[0.02em] transition-all duration-300 hover:border-foreground"
+          >
+            Vedi tutti i lavori
+            <Icon name="arrow-right" size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

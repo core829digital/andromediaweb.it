@@ -55,7 +55,6 @@ export const site = {
   },
   socials: [
     { name: "Facebook", href: "https://www.facebook.com/andromediaweb.it/", icon: "facebook" },
-    { name: "X", href: "https://x.com/andromediaweb_/", icon: "x-social" },
     { name: "Instagram", href: "https://www.instagram.com/andromediaweb_/", icon: "instagram" },
     { name: "LinkedIn", href: "https://www.linkedin.com/company/andromedia-web/", icon: "linkedin" },
   ],
