@@ -91,7 +91,8 @@ function chunkTexts(texts: string[]): string[][] {
   return chunks;
 }
 
-function parseTranslation(output: string, count: number): Map<number, string> {
+function parseTranslation(output: string, texts: string[]): Map<number, string> {
+  const count = texts.length;
   const pieces = new Map<number, string>();
   const order: number[] = [];
   let cursor = 0;
@@ -111,6 +112,12 @@ function parseTranslation(output: string, count: number): Map<number, string> {
   // o spostato qualcuno, i testi verrebbero assegnati ai nodi sbagliati. In quel caso si scarta tutto
   // (il chiamante divide il gruppo e riprova).
   if (order.length !== count || order.some((n, i) => n !== i)) return new Map();
+  // Un pezzo ridotto a sola punteggiatura mentre l'originale aveva parole: Google ha fuso due voci
+  // adiacenti nella prima. Si scarta e si divide il gruppo, così ogni voce viene tradotta da sola.
+  for (let i = 0; i < count; i++) {
+    // \p{L}: la traduzione può essere in cirillico (russo) o altri alfabeti, non solo latino
+    if (HAS_LETTERS.test(texts[i]) && !/\p{L}/u.test(pieces.get(i) ?? "")) return new Map();
+  }
   return pieces;
 }
 
@@ -148,7 +155,7 @@ async function translateChunk(texts: string[], lang: SiteLang): Promise<Map<numb
   const output = await fetchTranslation(texts.map((text, i) => `[[${i}]] ${text}`).join(" "), lang);
   if (output === null) return new Map();
 
-  const parsed = parseTranslation(output, texts.length);
+  const parsed = parseTranslation(output, texts);
   if (parsed.size) return parsed;
 
   const mid = Math.ceil(texts.length / 2);
